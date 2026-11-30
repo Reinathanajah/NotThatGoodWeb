@@ -14,6 +14,8 @@
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
     "db:seed": "tsx server/src/db/seed.ts",
+    "db:seed:lab": "tsx server/src/db/seedLab.ts",
+    "test:lab": "tsx server/src/tests/lab.authz.smoke.ts",
     "test:wave1": "tsx server/src/tests/wave1.smoke.ts",
     "test:wave2": "tsx server/src/tests/wave2.smoke.ts",
     "test:wave3": "tsx server/src/tests/wave3.smoke.ts",

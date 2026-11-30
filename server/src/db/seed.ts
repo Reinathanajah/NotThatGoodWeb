@@ -5,6 +5,7 @@ import { seedCalendarAndMessaging, seedNotifications } from './seeds/communicati
 import { seedCompletionsAndGrades } from './seeds/completionAndGrades.js'
 import { seedCoursesAndEnrollments } from './seeds/courses.js'
 import { seedFileObjects } from './seeds/files.js'
+import { seedLabTargets } from './seeds/labTargets.js'
 import { seedLabAndArchActivities } from './seeds/labAndArchActivities.js'
 import { seedNetworksActivities } from './seeds/networksActivities.js'
 import { seedOptimizationActivities } from './seeds/optimizationActivities.js'
@@ -88,6 +89,7 @@ async function seed() {
   await seedPortalAndNavigation()
   await seedNotifications(student.id)
   await syncMemberEnrollments([otnielUser.id, reinathanUser.id])
+  await seedLabTargets()
 
   console.log('Seed completed successfully for users:', [
     student.username,

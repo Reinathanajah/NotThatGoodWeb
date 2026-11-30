@@ -22,13 +22,11 @@ export async function getCourseGradebook(
 ) {
   const { course, enrollment } = await requireEnrolledCourse(userId, rawCourseId)
 
-  const visibilityCondition =
-    userRole === 'student'
-      ? and(
-          eq(gradeItems.courseId, course.id),
-          eq(gradeItems.isHiddenFromStudents, false),
-        )
-      : eq(gradeItems.courseId, course.id)
+  // VULN [BOPLA-4]: the isHiddenFromStudents property is no longer enforced.
+  // The secure version filtered hidden grade items out for students; now the
+  // gradebook returns unreleased items (and their scores) to every role.
+  void userRole
+  const visibilityCondition = eq(gradeItems.courseId, course.id)
 
   const [[totalCountRow], rows] = await Promise.all([
     db

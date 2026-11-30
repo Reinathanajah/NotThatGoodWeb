@@ -43,6 +43,10 @@ export async function getQuizDetail(userId: string, rawModuleId: number) {
     maxAttempts: quizRow.maxAttempts,
     maxGrade: quizRow.maxGrade,
     questionCount: quizRow.questionsJson.length,
+    // VULN [BOPLA-3] Excessive data exposure: the raw question objects are sent
+    // to the client, including the `correctIndex` answer key. The attempt
+    // endpoints still use sanitizeQuestions(); this detail endpoint forgot to.
+    questions: quizRow.questionsJson,
     windowStatus,
     canStartAttempt:
       windowStatus === 'open' &&

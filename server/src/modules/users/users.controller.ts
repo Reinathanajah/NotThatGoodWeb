@@ -7,6 +7,11 @@ export async function handleGetMyProfile(req: Request, res: Response): Promise<v
   sendSuccess(res, profile)
 }
 
+export async function handleGetPublicProfile(req: Request, res: Response): Promise<void> {
+  const { id } = req.validated!.params as { id: string }
+  sendSuccess(res, await usersService.getPublicProfileById(id))
+}
+
 export async function handleUpdateMyProfile(req: Request, res: Response): Promise<void> {
   const profile = await usersService.updateUserProfile(
     req.auth!.userId,

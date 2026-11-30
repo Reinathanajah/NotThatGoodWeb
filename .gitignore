@@ -23,9 +23,10 @@ dist-server
 # Runtime uploads
 uploads/
 
-# Markdown files (ignore all except README.md)
+# Markdown files (ignore all except README.md and VULNERABILITIES.md)
 *.md
 !/README.md
+!/VULNERABILITIES.md
 
 # Local captures
 Captures/

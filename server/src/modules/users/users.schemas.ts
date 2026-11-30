@@ -16,6 +16,9 @@ export const updateProfileSchema = z
       .optional(),
     preferredLang: z.enum(['en', 'id', 'zh_cn']).optional(),
   })
+  // VULN [BOPLA-1]: .passthrough() keeps unknown keys instead of stripping them,
+  // so extra properties (role, isActive, ...) reach the service layer.
+  .passthrough()
   .refine(
     (payload) => Object.values(payload).some((val) => val !== undefined),
     'At least one profile field is required',

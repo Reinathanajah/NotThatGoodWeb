@@ -11,6 +11,16 @@ export const upsertSubmissionSchema = z.object({
   declarationAccepted: z.boolean().default(false),
 })
 
+export const gradeSubmissionParamsSchema = z.object({
+  moduleId: z.coerce.number().int().positive('Module ID must be a positive integer'),
+  userId: z.string().uuid('User ID must be a valid UUID'),
+})
+
+export const gradeSubmissionBodySchema = z.object({
+  score: z.number().min(0).max(1000),
+  feedback: z.string().max(5000).optional(),
+})
+
 export const createCommentSchema = z.object({
   body: z.string().trim().min(1, 'Comment body is required').max(2000),
 })

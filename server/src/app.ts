@@ -3,6 +3,7 @@ import express from 'express'
 import helmet from 'helmet'
 import { env } from './config/env.js'
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
+import { adminRouter } from './modules/admin/admin.routes.js'
 import { assignmentsRouter } from './modules/assignments/assignments.routes.js'
 import { authRouter } from './modules/auth/auth.routes.js'
 import { calendarRouter } from './modules/calendar/calendar.routes.js'
@@ -87,6 +88,7 @@ export function createApp() {
   app.use('/api/v1/static-pages', staticPagesRouter)
   app.use('/api/v1/support', supportRouter)
   app.use('/api/v1/clock', clockRouter)
+  app.use('/api/v1/admin', adminRouter)
 
   app.use(notFoundHandler)
   app.use(errorHandler)

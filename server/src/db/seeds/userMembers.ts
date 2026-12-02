@@ -1,9 +1,14 @@
+import { count, eq } from 'drizzle-orm'
 import { hashPassword } from '../../utils/crypto.js'
 import { db } from '../index.js'
 import {
+  conversationParticipants,
+  conversations,
   courseAccessLogs,
   courses,
   enrollments,
+  messages,
+  notifications,
   userPreferences,
   users,
 } from '../schema.js'
@@ -68,7 +73,10 @@ export async function ensureStudentAccount(input: {
   return user
 }
 
-export async function syncMemberEnrollments(userIds: string[]): Promise<void> {
+export async function syncMemberEnrollments(
+  userIds: string[],
+  lecturerUserId?: string,
+): Promise<void> {
   if (userIds.length === 0) return
   const allCourses = await db
     .select({ id: courses.id, moodleCourseId: courses.moodleCourseId })
@@ -89,6 +97,57 @@ export async function syncMemberEnrollments(userIds: string[]): Promise<void> {
         .insert(courseAccessLogs)
         .values(featured.map((c) => ({ userId, courseId: c.id, lastAccessedAt: new Date() })))
         .onConflictDoNothing()
+    }
+
+    const [{ value: notifCount }] = await db
+      .select({ value: count() })
+      .from(notifications)
+      .where(eq(notifications.userId, userId))
+
+    if (notifCount === 0) {
+      const netCourse = allCourses.find((c) => c.moodleCourseId === 102037)
+      await db.insert(notifications).values([
+        {
+          userId,
+          courseId: netCourse?.id ?? null,
+          type: 'course_announcement',
+          title: 'Welcome to Telecommunication Networks',
+          body: 'Review syllabus files and lab naming conventions before your first submission.',
+          actionUrl: netCourse ? `/courses/${netCourse.id}` : null,
+          isRead: false,
+        },
+        {
+          userId,
+          type: 'assignment_due',
+          title: 'Upcoming submission window active',
+          body: 'Check Dashboard timeline to review open lab tasks and deadlines.',
+          actionUrl: '/',
+          isRead: false,
+        },
+      ])
+    }
+
+    if (lecturerUserId && lecturerUserId !== userId) {
+      const [{ value: convCount }] = await db
+        .select({ value: count() })
+        .from(conversationParticipants)
+        .where(eq(conversationParticipants.userId, userId))
+
+      if (convCount === 0) {
+        const [conv] = await db
+          .insert(conversations)
+          .values({ title: 'Course Support Desk', isGroup: false })
+          .returning()
+        await db.insert(conversationParticipants).values([
+          { conversationId: conv.id, userId },
+          { conversationId: conv.id, userId: lecturerUserId },
+        ])
+        await db.insert(messages).values({
+          conversationId: conv.id,
+          senderUserId: lecturerUserId,
+          body: 'Welcome to SilverFour. Reach out here if you have questions about lab modules.',
+        })
+      }
     }
   }
 }

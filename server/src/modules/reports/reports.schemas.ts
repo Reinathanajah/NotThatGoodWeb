@@ -12,3 +12,7 @@ export const learnerScriptKeyParamsSchema = z.object({
 export const learnerScriptReportQuerySchema = z.object({
   courseId: z.coerce.number().int().positive().optional(),
 })
+
+export const learnerScriptManageActionSchema = z.object({
+  action: z.enum(['audit_export', 'catalog_inspect']),
+})

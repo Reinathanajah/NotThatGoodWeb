@@ -17,14 +17,17 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    const safeMessage = import.meta.env.DEV
+      ? error.message || 'An unexpected interface error occurred.'
+      : 'An unexpected interface error occurred. Retry below or reload the page.'
     return {
       hasError: true,
-      errorMessage: error.message || 'An unexpected interface error occurred.',
+      errorMessage: safeMessage,
     }
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error('[silverfour-app-boundary]', error, info.componentStack)
+    console.error('[ntgw-app-boundary]', error, info.componentStack)
   }
 
   private handleReset = () => {

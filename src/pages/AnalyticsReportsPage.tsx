@@ -1,5 +1,4 @@
 import '../components/reports/reports.css'
-import { BarChart3 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'wouter'
 import { AppShell } from '../components/layout/AppShell.tsx'
@@ -35,45 +34,30 @@ export function AnalyticsReportsPage() {
 
   return (
     <AppShell>
-      <header className="sf-surface cat-header-card sf-stack" style={{ gap: 'var(--space-3)' }}>
-        <div className="dash-controls">
-          <div className="sf-stack" style={{ gap: 'var(--space-1)', flex: '1 1 280px' }}>
-            <div className="sf-row">
-              <BarChart3 size={22} aria-hidden="true" color="var(--accent)" />
-              <h1 className="sf-heading-display">
-                {isManageView
-                  ? 'Analytics catalog management'
-                  : detail?.report.title ?? 'Learning analytics'}
-              </h1>
-            </div>
-            <p className="sf-text-muted">
-              {isManageView
-                ? 'Active analytics definitions configured in SilverFour.'
-                : detail?.report.description ??
-                  'Inspect completion trends, submissions, and quiz topic accuracy.'}
-            </p>
-          </div>
-          {activeReportKey === 'student-progress' && !isManageView && allCourseOpts.length > 0 ? (
-            <div className="sf-row">
-              <label htmlFor="analytics-course-filter" className="sf-sr-only">
-                Filter report by course
-              </label>
-              <select
-                id="analytics-course-filter"
-                className="sf-input dash-select"
-                value={courseFilter}
-                onChange={(e) => setCourseFilter(e.target.value)}
-              >
-                <option value="">All enrolled courses</option>
-                {allCourseOpts.map((opt) => (
-                  <option key={opt.id} value={String(opt.id)}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          ) : null}
+      <header className="gram-page-banner">
+        <img
+          src="/assets/photos/tile-analytics.jpg"
+          alt="Workstation displaying scheduling analytics charts"
+          width={1280}
+          height={853}
+          fetchPriority="high"
+        />
+        <div className="gram-photo-scrim">
+          <h1 className="sf-heading-display">
+            {isManageView
+              ? 'Analytics catalog management'
+              : detail?.report.title ?? 'Learning analytics'}
+          </h1>
+          <p>
+            {isManageView
+              ? 'Active analytics definitions configured in NotThatGoodWeb.'
+              : detail?.report.description ??
+                'Inspect completion trends, submissions, and quiz topic accuracy.'}
+          </p>
         </div>
+      </header>
+
+      <div className="dash-controls">
         <nav className="rep-tab-strip" aria-label="Available analytics reports">
           {(catalog?.reports ?? []).map((item) => (
             <Link
@@ -86,12 +70,39 @@ export function AnalyticsReportsPage() {
               {item.title}
             </Link>
           ))}
+          {catalog?.canManageReports ? (
+            <Link
+              href="/reports/analytics/manage"
+              className={`sf-btn ${isManageView ? 'sf-btn--primary' : 'sf-btn--secondary'}`}
+            >
+              Manage catalog
+            </Link>
+          ) : null}
         </nav>
-      </header>
 
-      {isManageView ? (
-        <AnalyticsCatalogGrid catalog={catalog} />
-      ) : isLoading ? (
+        {activeReportKey === 'student-progress' && !isManageView && allCourseOpts.length > 0 ? (
+          <div className="sf-row">
+            <label htmlFor="analytics-course-filter" className="sr-only">
+              Filter report by course
+            </label>
+            <select
+              id="analytics-course-filter"
+              className="dash-select"
+              value={courseFilter}
+              onChange={(e) => setCourseFilter(e.target.value)}
+            >
+              <option value="">All enrolled courses</option>
+              {allCourseOpts.map((opt) => (
+                <option key={opt.id} value={String(opt.id)}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+      </div>
+
+      {isLoading ? (
         <StatusBanner variant="loading" title="Loading analytics report" skeletonLines={4} />
       ) : error || !detail ? (
         <StatusBanner
@@ -101,6 +112,8 @@ export function AnalyticsReportsPage() {
           actionLabel="Retry"
           onAction={retry}
         />
+      ) : isManageView ? (
+        <AnalyticsCatalogGrid catalog={catalog} detail={detail} />
       ) : (
         <div className="sf-stack">
           <GradebookSummaryStrip ariaLabel="Report summary" metrics={buildAnalyticsSummaryMetrics(detail)} />

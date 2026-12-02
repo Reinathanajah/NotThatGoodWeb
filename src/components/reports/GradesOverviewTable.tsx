@@ -1,6 +1,5 @@
 import './reports.css'
 import { Link } from 'wouter'
-import { resolveCourseHref } from '../../lib/appRoutes.ts'
 import type { GradesOverviewCourseDto } from '../../types/reports.ts'
 
 export function GradesOverviewTable({ courses }: { courses: GradesOverviewCourseDto[] }) {
@@ -20,14 +19,11 @@ export function GradesOverviewTable({ courses }: { courses: GradesOverviewCourse
         </thead>
         <tbody>
           {courses.map((course) => {
-            const courseHref = resolveCourseHref({
-              id: course.courseId,
-              moodleCourseId: course.moodleCourseId,
-            })
+            const gradesHref = `/courses/${course.moodleCourseId ?? course.courseId}/grades`
             return (
               <tr key={course.courseId}>
                 <td>
-                  <Link href={`${courseHref}/grades`} style={{ fontWeight: 600 }}>
+                  <Link href={gradesHref} style={{ fontWeight: 600 }}>
                     {course.title}
                   </Link>
                   <div className="sf-text-muted">{course.code}</div>
@@ -52,14 +48,9 @@ export function GradesOverviewTable({ courses }: { courses: GradesOverviewCourse
                   </span>
                 </td>
                 <td>
-                  <div className="sf-row" style={{ gap: 'var(--space-2)' }}>
-                    <Link href={`${courseHref}/grades`} className="sf-btn sf-btn--secondary">
-                      Gradebook
-                    </Link>
-                    <Link href={courseHref} className="sf-btn sf-btn--ghost">
-                      Course
-                    </Link>
-                  </div>
+                  <Link href={gradesHref} className="sf-btn sf-btn--secondary">
+                    Open gradebook
+                  </Link>
                 </td>
               </tr>
             )

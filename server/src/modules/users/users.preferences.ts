@@ -1,6 +1,5 @@
 import { db } from '../../db/index.js'
 import { userPreferences } from '../../db/schema.js'
-import { findUserPreferencesRow } from './users.repository.js'
 
 export interface UserPreferencesDto {
   editMode: boolean
@@ -47,30 +46,60 @@ export async function updateUserPreferences(
   input: UpdatePreferencesInput,
 ): Promise<UserPreferencesDto> {
   const now = new Date()
-  const base = input.resetToDefault
-    ? DEFAULT_USER_PREFERENCES
-    : mapPreferencesRow(await findUserPreferencesRow(userId))
 
-  const nextPrefs: UserPreferencesDto = input.resetToDefault
-    ? DEFAULT_USER_PREFERENCES
-    : {
-        editMode: input.editMode ?? base.editMode,
-        courseOverviewFilter: input.courseOverviewFilter ?? base.courseOverviewFilter,
-        courseOverviewSort: input.courseOverviewSort ?? base.courseOverviewSort,
-        courseOverviewView: input.courseOverviewView ?? base.courseOverviewView,
-        courseOverviewPageSize: input.courseOverviewPageSize ?? base.courseOverviewPageSize,
-        calendarHiddenScopes:
-          input.calendarHiddenScopes !== undefined
-            ? [...new Set(input.calendarHiddenScopes)]
-            : base.calendarHiddenScopes,
-      }
+  if (input.resetToDefault) {
+    const [saved] = await db
+      .insert(userPreferences)
+      .values({ userId, ...DEFAULT_USER_PREFERENCES, updatedAt: now })
+      .onConflictDoUpdate({
+        target: userPreferences.userId,
+        set: { ...DEFAULT_USER_PREFERENCES, updatedAt: now },
+      })
+      .returning()
+    return mapPreferencesRow(saved)
+  }
+
+  const normalizedScopes =
+    input.calendarHiddenScopes !== undefined ? [...new Set(input.calendarHiddenScopes)] : undefined
+
+  const insertValues: typeof userPreferences.$inferInsert = {
+    userId,
+    editMode: input.editMode ?? DEFAULT_USER_PREFERENCES.editMode,
+    courseOverviewFilter:
+      input.courseOverviewFilter ?? DEFAULT_USER_PREFERENCES.courseOverviewFilter,
+    courseOverviewSort: input.courseOverviewSort ?? DEFAULT_USER_PREFERENCES.courseOverviewSort,
+    courseOverviewView: input.courseOverviewView ?? DEFAULT_USER_PREFERENCES.courseOverviewView,
+    courseOverviewPageSize:
+      input.courseOverviewPageSize ?? DEFAULT_USER_PREFERENCES.courseOverviewPageSize,
+    calendarHiddenScopes: normalizedScopes ?? DEFAULT_USER_PREFERENCES.calendarHiddenScopes,
+    updatedAt: now,
+  }
+
+  // Only update explicitly supplied columns on conflict so concurrent PATCHes do not clobber each other.
+  const conflictPatch: Partial<typeof userPreferences.$inferInsert> = { updatedAt: now }
+  if (input.editMode !== undefined) conflictPatch.editMode = input.editMode
+  if (input.courseOverviewFilter !== undefined) {
+    conflictPatch.courseOverviewFilter = input.courseOverviewFilter
+  }
+  if (input.courseOverviewSort !== undefined) {
+    conflictPatch.courseOverviewSort = input.courseOverviewSort
+  }
+  if (input.courseOverviewView !== undefined) {
+    conflictPatch.courseOverviewView = input.courseOverviewView
+  }
+  if (input.courseOverviewPageSize !== undefined) {
+    conflictPatch.courseOverviewPageSize = input.courseOverviewPageSize
+  }
+  if (normalizedScopes !== undefined) {
+    conflictPatch.calendarHiddenScopes = normalizedScopes
+  }
 
   const [saved] = await db
     .insert(userPreferences)
-    .values({ userId, ...nextPrefs, updatedAt: now })
+    .values(insertValues)
     .onConflictDoUpdate({
       target: userPreferences.userId,
-      set: { ...nextPrefs, updatedAt: now },
+      set: conflictPatch,
     })
     .returning()
 

@@ -21,7 +21,7 @@ export async function createMobileQrToken(userId: string) {
 
   return {
     qrToken: rawToken,
-    qrUri: `silverfour://link?token=${rawToken}`,
+    qrUri: `ntgw://link?token=${rawToken}`,
     expiresAt: expiresAt.toISOString(),
   }
 }

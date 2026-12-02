@@ -1,22 +1,27 @@
 import type { Request, Response } from 'express'
 import { sendCreated, sendSuccess } from '../../utils/response.js'
+import { clearSessionCookie, setSessionCookie } from '../../utils/sessionCookie.js'
 import * as authService from './auth.service.js'
 
 function extractClientMetadata(req: Request) {
+  const rawAgent = typeof req.headers['user-agent'] === 'string' ? req.headers['user-agent'] : null
+  const rawIp = req.ip ?? req.socket.remoteAddress ?? null
   return {
-    userAgent: req.headers['user-agent'] ?? null,
-    ipAddress: req.ip ?? req.socket.remoteAddress ?? null,
+    userAgent: rawAgent,
+    ipAddress: rawIp,
   }
 }
 
 export async function handleLogin(req: Request, res: Response): Promise<void> {
   const { identifier, password } = req.body as { identifier: string; password: string }
   const result = await authService.loginUser(identifier, password, extractClientMetadata(req))
+  setSessionCookie(req, res, result.accessToken, result.expiresAt)
   sendSuccess(res, result)
 }
 
 export async function handleLogout(req: Request, res: Response): Promise<void> {
   await authService.logoutSession(req.auth!.userId, req.auth!.sessionId)
+  clearSessionCookie(req, res)
   sendSuccess(res, { loggedOut: true })
 }
 
@@ -45,6 +50,7 @@ export async function handleForgotPassword(req: Request, res: Response): Promise
 export async function handleResetPassword(req: Request, res: Response): Promise<void> {
   const { token, newPassword } = req.body as { token: string; newPassword: string }
   const result = await authService.resetPasswordWithToken(token, newPassword)
+  clearSessionCookie(req, res)
   sendSuccess(res, result)
 }
 
@@ -56,5 +62,6 @@ export async function handleCreateMobileQr(req: Request, res: Response): Promise
 export async function handleExchangeMobileQr(req: Request, res: Response): Promise<void> {
   const { qrToken } = req.body as { qrToken: string }
   const result = await authService.exchangeMobileQrToken(qrToken, extractClientMetadata(req))
+  setSessionCookie(req, res, result.accessToken, result.expiresAt)
   sendSuccess(res, result)
 }

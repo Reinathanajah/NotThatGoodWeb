@@ -1,40 +1,34 @@
-import '../components/categories/categories.css'
-import '../components/resources/resources.css'
-import '../components/assignments/assignments.css'
-import '../components/files/privateFiles.css'
-import '../components/comms/comms.css'
-import { UserCheck } from 'lucide-react'
 import { AppShell } from '../components/layout/AppShell.tsx'
-import { BrowserSessionsCard } from '../components/profile/BrowserSessionsCard.tsx'
-import { MobileQrCard } from '../components/profile/MobileQrCard.tsx'
 import { ProfileEditForm } from '../components/profile/ProfileEditForm.tsx'
 import { StatusBanner } from '../components/ui/StatusBanner.tsx'
 import { useAuth } from '../context/authContextValue.ts'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.ts'
 
 export function UserProfilePage() {
-  useDocumentTitle('Profile & security')
+  useDocumentTitle('Profile')
   const { user, refreshProfile } = useAuth()
 
   return (
     <AppShell>
-      <header className="sf-surface cat-header-card sf-stack">
-        <h1 className="sf-heading-display sf-row">
-          <UserCheck size={28} color="var(--accent)" aria-hidden="true" />
-          <span>{user?.fullName ?? 'User profile'}</span>
-        </h1>
-        <p className="sf-text-muted">Manage your academic profile, localization, browser sessions, and mobile pairing.</p>
+      <header className="gram-page-banner">
+        <img
+          src="/assets/photos/tile-profile.jpg"
+          alt="Study desk with notebook, laptop, and coffee cup"
+          width={1280}
+          height={853}
+          fetchPriority="high"
+        />
+        <div className="gram-photo-scrim">
+          <h1 className="sf-heading-display">{user?.fullName ?? 'Profile'}</h1>
+          <p>Account details and localization preferences.</p>
+        </div>
       </header>
 
       {!user ? (
-        <StatusBanner variant="loading" title="Loading user profile" skeletonLines={5} />
+        <StatusBanner variant="loading" title="Loading profile" />
       ) : (
-        <div className="profile-grid">
+        <div className="profile-wrap">
           <ProfileEditForm user={user} onUpdated={refreshProfile} />
-          <div className="sf-stack">
-            <BrowserSessionsCard timeZone={user.timezone} />
-            <MobileQrCard />
-          </div>
         </div>
       )}
     </AppShell>

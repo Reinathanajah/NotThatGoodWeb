@@ -26,6 +26,7 @@ export const submissionStatusEnum = pgEnum('submission_status', [
   'none',
   'draft',
   'submitted',
+  'submitted_late',
 ])
 
 export const gradingStatusEnum = pgEnum('grading_status', ['not_graded', 'graded'])

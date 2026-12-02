@@ -1,65 +1,58 @@
-import { Router } from 'express'
+import { Router, type Request, type Response } from 'express'
 import { requireAuth } from '../../middleware/auth.js'
 import { validateRequest } from '../../middleware/validate.js'
-import * as coursesController from './courses.controller.js'
 import * as gradesController from '../grades/grades.controller.js'
 import {
+  courseGradeItemParamsSchema,
   courseIdParamsSchema,
-  courseModuleParamsSchema,
-  myCoursesQuerySchema,
-  recentCoursesQuerySchema,
-  updateCoursePreferenceSchema,
+  courseMaterialParamsSchema,
+  reconcileCourseGradesSchema,
+  updateCourseGradeItemSchema,
 } from './courses.schemas.js'
+import { getCourseMaterialBinary } from './courses.service.js'
 
 export const coursesRouter = Router()
 
 coursesRouter.use(requireAuth)
 
 coursesRouter.get(
-  '/my',
-  validateRequest({ query: myCoursesQuerySchema }),
-  coursesController.handleListMyCourses,
-)
-coursesRouter.get(
-  '/recent',
-  validateRequest({ query: recentCoursesQuerySchema }),
-  coursesController.handleListRecentCourses,
-)
-coursesRouter.get(
-  '/:id',
-  validateRequest({ params: courseIdParamsSchema }),
-  coursesController.handleGetCourseDetail,
-)
-coursesRouter.get(
-  '/:id/sections',
-  validateRequest({ params: courseIdParamsSchema }),
-  coursesController.handleGetCourseSections,
-)
-coursesRouter.get(
   '/:id/grades',
   validateRequest({ params: courseIdParamsSchema }),
   gradesController.handleGetCourseGrades,
 )
-coursesRouter.post(
-  '/:id/modules/:moduleId/complete',
-  validateRequest({ params: courseModuleParamsSchema }),
-  coursesController.handleCompleteModule,
-)
-coursesRouter.delete(
-  '/:id/modules/:moduleId/complete',
-  validateRequest({ params: courseModuleParamsSchema }),
-  coursesController.handleUncompleteModule,
-)
+
 coursesRouter.patch(
-  '/:id/preference',
+  '/:id/grades/:itemId',
+  validateRequest({
+    params: courseGradeItemParamsSchema,
+    body: updateCourseGradeItemSchema,
+  }),
+  gradesController.handleOverrideCourseGradeItem,
+)
+
+coursesRouter.post(
+  '/:id/grades/reconcile',
   validateRequest({
     params: courseIdParamsSchema,
-    body: updateCoursePreferenceSchema,
+    body: reconcileCourseGradesSchema,
   }),
-  coursesController.handleUpdateCoursePreference,
+  gradesController.handleReconcileCourseGrades,
 )
-coursesRouter.post(
-  '/:id/access',
-  validateRequest({ params: courseIdParamsSchema }),
-  coursesController.handleRecordCourseAccess,
+
+coursesRouter.get(
+  '/:id/materials/:fileId/download',
+  validateRequest({ params: courseMaterialParamsSchema }),
+  async (req: Request, res: Response) => {
+    const { id, fileId } = req.validated!.params as { id: number; fileId: string }
+    const file = await getCourseMaterialBinary(req.auth!.userId, id, fileId)
+    const safeName = file.originalName.replace(/[^A-Za-z0-9._-]/g, '_')
+    const disposition = req.query.download === '1' ? 'attachment' : 'inline'
+
+    res.setHeader('Content-Type', file.mimeType || 'application/pdf')
+    res.setHeader('Content-Disposition', `${disposition}; filename="${safeName}"`)
+    res.setHeader('Content-Length', String(file.content.length))
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('Cache-Control', 'private, no-store')
+    res.status(200).send(file.content)
+  },
 )

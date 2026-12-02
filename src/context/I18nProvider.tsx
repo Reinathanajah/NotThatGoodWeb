@@ -22,6 +22,7 @@ export function I18nProvider({ children }: I18nProviderProps) {
   const [availableLanguages, setAvailableLanguages] =
     useState<LanguageOptionDto[]>(DEFAULT_LANGUAGE_OPTIONS)
   const [switching, setSwitching] = useState(false)
+  const [langError, setLangError] = useState<string | null>(null)
 
   const activeLang = status === 'authenticated' && user ? user.preferredLang : selectedLang
 
@@ -30,8 +31,10 @@ export function I18nProvider({ children }: I18nProviderProps) {
     syncHtmlLang(activeLang)
     fetchI18nStrings(activeLang, controller.signal).then(
       (payload) => {
+        if (controller.signal.aborted) return
         setStrings(payload.strings)
         setAvailableLanguages(payload.availableLanguages)
+        setLangError(null)
         syncHtmlLang(payload.lang)
       },
       () => {},
@@ -41,23 +44,23 @@ export function I18nProvider({ children }: I18nProviderProps) {
 
   const changeLanguage = useCallback(
     async (nextLang: SupportedLang) => {
-      if (switching) return
+      if (switching || nextLang === activeLang) return
       setSwitching(true)
+      setLangError(null)
       try {
-        setSelectedLang(nextLang)
         if (status === 'authenticated') {
           await updateMyProfile({ preferredLang: nextLang })
           await refreshProfile()
+        } else {
+          setSelectedLang(nextLang)
         }
-        const payload = await fetchI18nStrings(nextLang)
-        setStrings(payload.strings)
-        setAvailableLanguages(payload.availableLanguages)
-        syncHtmlLang(payload.lang)
+      } catch (err: unknown) {
+        setLangError(err instanceof Error ? err.message : 'Unable to switch language')
       } finally {
         setSwitching(false)
       }
     },
-    [refreshProfile, status, switching],
+    [activeLang, refreshProfile, status, switching],
   )
 
   return (
@@ -67,6 +70,7 @@ export function I18nProvider({ children }: I18nProviderProps) {
         strings,
         availableLanguages,
         switching,
+        langError,
         changeLanguage,
       }}
     >

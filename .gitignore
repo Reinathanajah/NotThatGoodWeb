@@ -23,9 +23,25 @@ dist-server
 # Runtime uploads
 uploads/
 
-# Markdown files (ignore all except README.md)
+# Markdown files (ignore loose scratch notes; keep README and portfolio security docs)
 *.md
 !/README.md
+!/docs/
+!/docs/**/*.md
+
+# Agentic tooling, skills, prompts, and local AI rules (never expose)
+.agent/
+.agents/
+.claude/
+.codex/
+.cursor/
+.gemini/
+.windsurf/
+.antislop*
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+*.agent.md
 
 # Local captures
 Captures/

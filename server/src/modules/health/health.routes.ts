@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { env } from '../../config/env.js'
+import { env, getLabVulnMode } from '../../config/env.js'
 import { checkDatabaseHealth } from '../../db/index.js'
 import { sendSuccess } from '../../utils/response.js'
 
@@ -7,10 +7,16 @@ export const healthRouter = Router()
 
 healthRouter.get('/', async (_req, res) => {
   const dbHealth = await checkDatabaseHealth()
+  const labMode = getLabVulnMode()
+  const modeLabel =
+    labMode === 'advanced_lab'
+      ? 'advanced-cert-lab'
+      : labMode === 'bfla_bopla'
+        ? 'bfla-bopla-lab'
+        : 'patched-lab'
   sendSuccess(res, {
-    service: 'silverfour-lms-api',
-    wave: 10,
-    activeWaves: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    service: 'notthatgoodweb-api',
+    mode: modeLabel,
     environment: env.NODE_ENV,
     database: dbHealth,
     utcTime: new Date().toISOString(),

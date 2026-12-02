@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
 import { parseCourseProgressRows } from '../lib/reportRows.ts'
-import { fetchAnalyticsReport } from '../services/gradesReportsApi.ts'
-import { fetchLearnerScriptList } from '../services/widgetsApi.ts'
+import { fetchAnalyticsReport, fetchLearnerScriptList } from '../services/gradesReportsApi.ts'
 import type { LearnerScriptDetailDto, LearnerScriptListDto } from '../types/reports.ts'
 
 export function useAnalyticsReport(rawKey: string, courseFilter: string) {
   const isManageView = rawKey === 'manage'
-  const activeReportKey = isManageView ? 'student-progress' : rawKey
+  const activeReportKey = rawKey
   const [reloadSeq, setReloadSeq] = useState(0)
   const [catalog, setCatalog] = useState<LearnerScriptListDto | null>(null)
   const [allCourseOpts, setAllCourseOpts] = useState<Array<{ id: number; label: string }>>([])
@@ -16,9 +15,9 @@ export function useAnalyticsReport(rawKey: string, courseFilter: string) {
     error: string | null
   }>({ key: '__init__', data: null, error: null })
 
-  const parsedCourseId = courseFilter ? Number(courseFilter) : undefined
+  const parsedCourseId = !isManageView && courseFilter ? Number(courseFilter) : undefined
   const activeKey = `${activeReportKey}::${courseFilter}::${reloadSeq}`
-  const isLoading = !isManageView && detailState.key !== activeKey
+  const isLoading = detailState.key !== activeKey
 
   useEffect(() => {
     const controller = new AbortController()
@@ -27,7 +26,6 @@ export function useAnalyticsReport(rawKey: string, courseFilter: string) {
   }, [])
 
   useEffect(() => {
-    if (isManageView) return
     const controller = new AbortController()
     fetchAnalyticsReport(activeReportKey, parsedCourseId, controller.signal).then(
       (data) => {
@@ -51,7 +49,7 @@ export function useAnalyticsReport(rawKey: string, courseFilter: string) {
       },
     )
     return () => controller.abort()
-  }, [activeKey, activeReportKey, isManageView, parsedCourseId])
+  }, [activeKey, activeReportKey, parsedCourseId])
 
   return {
     isManageView,

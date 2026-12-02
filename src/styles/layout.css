@@ -1,0 +1,295 @@
+@layer components {
+  .cat-header-card,
+  .res-stage-card {
+    padding: var(--space-3) 0;
+  }
+
+  .cat-breadcrumb-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+
+  .cat-breadcrumb-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .dash-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .dash-search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .dash-search-input {
+    width: 100%;
+    min-height: var(--tap-min);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: var(--text-sm);
+  }
+
+  .dash-select {
+    min-height: var(--tap-min);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: var(--text-sm);
+  }
+
+  /* Hybrid Gramedia photo editorial + MIT OCW flat minimalism */
+  .gram-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 900px) {
+    .gram-hero-grid {
+      grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+    }
+  }
+
+  .gram-hero-main {
+    position: relative;
+    overflow: hidden;
+    background-color: #14181F;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  @media (min-width: 900px) {
+    .gram-hero-main {
+      min-height: 360px;
+    }
+  }
+
+  .gram-hero-main img,
+  .gram-side-tile img,
+  .gram-page-banner img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .gram-photo-scrim {
+    position: relative;
+    z-index: 1;
+    padding: clamp(1rem, 2.2vw, 1.5rem);
+    background-color: rgba(17, 17, 17, 0.86);
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .gram-photo-scrim p {
+    color: #E5E7EB;
+    font-size: var(--text-sm);
+  }
+
+  .gram-hero-side {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 600px) and (max-width: 899px) {
+    .gram-hero-side {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .gram-side-tile {
+    position: relative;
+    overflow: hidden;
+    background-color: #14181F;
+    min-height: 170px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    text-decoration: none;
+  }
+
+  /* MIT OCW crisp hairline section header + Gramedia cover shelf (no outer card boxes) */
+  .gram-shelf-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-bottom: var(--space-2);
+    border-bottom: 2px solid var(--text-primary);
+  }
+
+  .gram-shelf-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-5) var(--space-4);
+  }
+
+  @media (min-width: 560px) {
+    .gram-shelf-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 860px) {
+    .gram-shelf-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1120px) {
+    .gram-shelf-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .gram-book-card {
+    display: flex;
+    flex-direction: column;
+    background: transparent;
+    color: var(--text-primary);
+    text-decoration: none;
+    min-width: 0;
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .gram-book-card:hover .gram-book-title {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .gram-book-cover {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background-color: var(--bg-surface-raised);
+    margin-bottom: var(--space-3);
+  }
+
+  .gram-book-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .gram-book-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .gram-book-code {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--brand-crimson);
+  }
+
+  .gram-book-title {
+    font-size: var(--text-body);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+  }
+
+  .gram-book-foot {
+    margin-top: auto;
+    padding-top: var(--space-2);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  .gram-book-grade {
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .gram-page-banner {
+    position: relative;
+    overflow: hidden;
+    background-color: #14181F;
+    min-height: 160px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .gram-login-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .gram-login-subgrid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 600px) {
+    .gram-login-subgrid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .profile-wrap {
+    max-width: 720px;
+  }
+
+  .guide-links-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--space-4);
+  }
+
+  .cat-subcat-tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .cat-subcat-tile:hover strong {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+}

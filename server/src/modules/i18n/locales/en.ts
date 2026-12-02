@@ -2,7 +2,7 @@ import type { I18nStrings } from './types.js'
 
 export const EN_STRINGS: I18nStrings = {
   auth: {
-    loginTitle: 'Log in to SilverFour',
+    loginTitle: 'Log in to NotThatGoodWeb',
     usernamePlaceholder: 'Username',
     passwordPlaceholder: 'Password',
     loginButton: 'Log in',

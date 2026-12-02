@@ -1,18 +1,18 @@
-import '../components/categories/categories.css'
 import '../components/reports/reports.css'
-import { ChevronRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'wouter'
 import { AppShell } from '../components/layout/AppShell.tsx'
 import { CourseGradebookTable } from '../components/reports/CourseGradebookTable.tsx'
 import { GradebookSummaryStrip } from '../components/reports/GradebookSummaryStrip.tsx'
 import { StatusBanner } from '../components/ui/StatusBanner.tsx'
+import { useAuth } from '../context/authContextValue.ts'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.ts'
-import { resolveCourseHref } from '../lib/appRoutes.ts'
+import { resolveCourseCover } from '../lib/courseAssets.ts'
 import { fetchCourseGradebook } from '../services/gradesReportsApi.ts'
 import type { CourseGradebookDto } from '../types/reports.ts'
 
 export function CourseGradebookPage() {
+  const { user } = useAuth()
   const params = useParams<{ id: string }>()
   const courseParam = params.id ?? ''
   const [reloadSeq, setReloadSeq] = useState(0)
@@ -45,7 +45,14 @@ export function CourseGradebookPage() {
   }, [activeKey, courseParam])
 
   const detail = state.data
-  const courseHref = detail ? resolveCourseHref(detail.course) : `/courses/${courseParam}`
+  const visibleItems = detail
+    ? user?.role === 'student'
+      ? detail.items.filter((item) => !item.isHiddenFromStudents)
+      : detail.items
+    : []
+  const cover = detail
+    ? resolveCourseCover(detail.course.code, detail.course.title, detail.course.id)
+    : null
 
   return (
     <AppShell>
@@ -61,33 +68,40 @@ export function CourseGradebookPage() {
         />
       ) : (
         <div className="sf-stack">
-          <header className="sf-surface cat-header-card sf-stack" style={{ gap: 'var(--space-2)' }}>
-            <nav aria-label="Gradebook breadcrumb">
-              <ol className="cat-breadcrumb-list">
-                <li className="cat-breadcrumb-item">
-                  <Link href="/grades">Grades overview</Link>
-                  <ChevronRight size={16} aria-hidden="true" />
-                </li>
-                <li className="cat-breadcrumb-item">
-                  <Link href={courseHref}>{detail.course.shortName}</Link>
-                  <ChevronRight size={16} aria-hidden="true" />
-                </li>
-                <li className="cat-breadcrumb-item" aria-current="page">
-                  <span>Gradebook</span>
-                </li>
-              </ol>
-            </nav>
+          <nav aria-label="Gradebook breadcrumb">
+            <ol className="cat-breadcrumb-list">
+              <li className="cat-breadcrumb-item">
+                <Link href="/grades">Grades overview</Link>
+                <span aria-hidden="true">/</span>
+              </li>
+              <li className="cat-breadcrumb-item" aria-current="page">
+                <span>{detail.course.shortName}</span>
+              </li>
+            </ol>
+          </nav>
 
-            <div className="dash-controls">
-              <div className="sf-stack" style={{ gap: 'var(--space-1)', flex: '1 1 280px' }}>
-                <p className="sf-text-muted tabular-nums" style={{ fontWeight: 600 }}>
-                  {detail.course.code}
-                </p>
-                <h1 className="sf-heading-display">{detail.course.title}</h1>
+          <header className="gram-page-banner">
+            {cover ? (
+              <img
+                src={cover.src}
+                alt={cover.alt}
+                width={1280}
+                height={853}
+                fetchPriority="high"
+              />
+            ) : null}
+            <div className="gram-photo-scrim">
+              <div className="dash-controls">
+                <div className="sf-stack" style={{ gap: 'var(--space-1)', flex: '1 1 280px' }}>
+                  <p className="tabular-nums" style={{ fontWeight: 700 }}>
+                    {detail.course.code}
+                  </p>
+                  <h1 className="sf-heading-display">{detail.course.title}</h1>
+                </div>
+                <Link href="/grades" className="sf-btn sf-btn--secondary">
+                  All grades
+                </Link>
               </div>
-              <Link href={courseHref} className="sf-btn sf-btn--secondary">
-                Back to course
-              </Link>
             </div>
           </header>
 
@@ -102,27 +116,70 @@ export function CourseGradebookPage() {
               {
                 label: 'Letter grade',
                 value: detail.courseTotal.letterGrade ?? '-',
-                hint: detail.courseTotal.score !== null ? 'Published letter standing' : 'Awaiting published score',
               },
               {
                 label: 'Graded items',
                 value: `${detail.courseTotal.gradedItemsCount}/${detail.courseTotal.totalItemsCount}`,
-                hint: 'Visible student assessment items',
               },
             ]}
           />
 
-          {detail.items.length === 0 ? (
+          {detail.materials && detail.materials.length > 0 ? (
+            <section className="rep-materials-section" aria-labelledby="course-materials-heading">
+              <div className="rep-section-rule">
+                <h2 id="course-materials-heading" className="sf-heading-section">
+                  Course Book &amp; Materials
+                </h2>
+              </div>
+              <ul className="rep-materials-list">
+                {detail.materials.map((mat) => {
+                  const sizeMb = `${(mat.sizeBytes / (1024 * 1024)).toFixed(2)} MB`
+                  return (
+                    <li key={mat.fileId} className="rep-material-row">
+                      <div className="rep-material-meta">
+                        <span className="rep-pdf-tag">PDF</span>
+                        <div className="sf-stack" style={{ gap: '2px' }}>
+                          <strong className="rep-material-title">{mat.title}</strong>
+                          <span className="sf-text-muted">
+                            {mat.authorName ? `${mat.authorName} / ` : ''}
+                            {mat.originalName} ({sizeMb})
+                          </span>
+                        </div>
+                      </div>
+                      <div className="rep-material-actions">
+                        <a
+                          href={mat.downloadUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="sf-btn sf-btn--primary"
+                        >
+                          Open PDF
+                        </a>
+                        <a
+                          href={`${mat.downloadUrl}?download=1`}
+                          className="sf-btn sf-btn--secondary"
+                        >
+                          Download
+                        </a>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          ) : null}
+
+          {visibleItems.length === 0 ? (
             <StatusBanner
               variant="empty"
-              title="No assessment items published"
-              message="Your instructor has not published any gradebook items for this course yet."
+              title="No published grade items yet"
+              message="Assessments will appear here once configured by the instructor."
             />
           ) : (
             <CourseGradebookTable
               courseTitle={detail.course.title}
-              courseId={detail.course.moodleCourseId ?? detail.course.id}
-              items={detail.items}
+              courseId={detail.course.id}
+              items={visibleItems}
             />
           )}
         </div>

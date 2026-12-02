@@ -1,18 +1,19 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import {
-  clearStoredAccessToken,
-  getStoredAccessToken,
-  setStoredAccessToken,
+  clearStoredSessionHint,
+  hasStoredSessionHint,
+  setStoredSessionHint,
+  subscribeSessionSync,
   subscribeUnauthorized,
 } from '../lib/authStorage.ts'
+import { ApiClientError } from '../services/apiClient.ts'
 import {
   fetchCurrentUser,
   loginWithCredentials,
   logoutCurrentSession,
 } from '../services/authApi.ts'
-import { fetchApiHealth } from '../services/systemApi.ts'
+import { fetchApiHealth, type HealthPayloadDto } from '../services/systemApi.ts'
 import type { AuthUserProfile } from '../types/auth.ts'
-import type { HealthPayloadDto } from '../types/workspace.ts'
 import { AuthContext, type AuthStatus } from './authContextValue.ts'
 
 interface AuthProviderProps {
@@ -20,22 +21,42 @@ interface AuthProviderProps {
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
-  const [token, setToken] = useState<string | null>(() => getStoredAccessToken())
+  const [sessionActive, setSessionActive] = useState<boolean>(() => hasStoredSessionHint())
   const [status, setStatus] = useState<AuthStatus>(() =>
-    getStoredAccessToken() ? 'checking' : 'guest',
+    hasStoredSessionHint() ? 'checking' : 'guest',
   )
+  const [sessionError, setSessionError] = useState<string | null>(null)
+  const [sessionNonce, setSessionNonce] = useState(0)
   const [user, setUser] = useState<AuthUserProfile | null>(null)
   const [health, setHealth] = useState<HealthPayloadDto | null>(null)
   const [healthStatus, setHealthStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [healthError, setHealthError] = useState<string | null>(null)
 
   useEffect(() => {
-    return subscribeUnauthorized(() => {
-      clearStoredAccessToken()
-      setToken(null)
+    const unsubUnauthorized = subscribeUnauthorized(() => {
+      clearStoredSessionHint()
+      setSessionActive(false)
       setUser(null)
+      setSessionError(null)
       setStatus('guest')
     })
+    const unsubSync = subscribeSessionSync((active) => {
+      if (!active) {
+        setSessionActive(false)
+        setUser(null)
+        setSessionError(null)
+        setStatus('guest')
+        return
+      }
+      setSessionActive(true)
+      setSessionError(null)
+      setStatus((prev) => (prev === 'guest' ? 'checking' : prev))
+      setSessionNonce((n) => n + 1)
+    })
+    return () => {
+      unsubUnauthorized()
+      unsubSync()
+    }
   }, [])
 
   useEffect(() => {
@@ -56,23 +77,38 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [])
 
   useEffect(() => {
-    if (!token) return
+    if (!sessionActive) return
     const controller = new AbortController()
     fetchCurrentUser(controller.signal).then(
       (profile) => {
+        if (controller.signal.aborted) return
         setUser(profile)
+        setSessionError(null)
         setStatus('authenticated')
       },
-      () => {
+      (err: unknown) => {
         if (controller.signal.aborted) return
-        clearStoredAccessToken()
-        setToken(null)
-        setUser(null)
-        setStatus('guest')
+        // Only wipe local session hint on explicit auth rejection; keep transient 5xx/offline state intact.
+        if (err instanceof ApiClientError && (err.statusCode === 401 || err.statusCode === 403)) {
+          clearStoredSessionHint()
+          setSessionActive(false)
+          setUser(null)
+          setSessionError(null)
+          setStatus('guest')
+          return
+        }
+        setSessionError(err instanceof Error ? err.message : 'Unable to reach NotThatGoodWeb API')
+        setStatus('unavailable')
       },
     )
     return () => controller.abort()
-  }, [token])
+  }, [sessionActive, sessionNonce])
+
+  const retrySession = useCallback(() => {
+    setSessionError(null)
+    setStatus('checking')
+    setSessionNonce((n) => n + 1)
+  }, [])
 
   const refreshHealth = useCallback(async () => {
     setHealthStatus('loading')
@@ -88,10 +124,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [])
 
   const setAuthenticatedSession = useCallback(
-    (accessToken: string, profile: AuthUserProfile) => {
-      setStoredAccessToken(accessToken)
-      setToken(accessToken)
+    (_accessToken: string, profile: AuthUserProfile) => {
+      setStoredSessionHint()
+      setSessionActive(true)
       setUser(profile)
+      setSessionError(null)
       setStatus('authenticated')
     },
     [],
@@ -108,21 +145,23 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const logout = useCallback(async () => {
     try {
-      if (getStoredAccessToken()) {
+      if (hasStoredSessionHint()) {
         await logoutCurrentSession()
       }
     } finally {
-      clearStoredAccessToken()
-      setToken(null)
+      clearStoredSessionHint()
+      setSessionActive(false)
       setUser(null)
+      setSessionError(null)
       setStatus('guest')
     }
   }, [])
 
   const refreshProfile = useCallback(async (): Promise<AuthUserProfile | null> => {
-    if (!getStoredAccessToken()) return null
+    if (!hasStoredSessionHint()) return null
     const profile = await fetchCurrentUser()
     setUser(profile)
+    setSessionError(null)
     setStatus('authenticated')
     return profile
   }, [])
@@ -132,11 +171,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
       value={{
         status,
         user,
-        token,
+        token: null,
+        sessionError,
         health,
         healthStatus,
         healthError,
         refreshHealth,
+        retrySession,
         login,
         logout,
         refreshProfile,

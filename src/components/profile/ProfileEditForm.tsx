@@ -1,6 +1,5 @@
 import { type FormEvent, useState } from 'react'
-import { updateMyPreferences } from '../../services/navigationApi.ts'
-import { updateMyProfile } from '../../services/usersApi.ts'
+import { updateMyPreferences, updateMyProfile } from '../../services/usersApi.ts'
 import type { AuthUserProfile, EmailVisibility, SupportedLang } from '../../types/auth.ts'
 import { StatusBanner } from '../ui/StatusBanner.tsx'
 import { ProfileActivitySummary } from './ProfileActivitySummary.tsx'
@@ -69,7 +68,7 @@ export function ProfileEditForm({ user, onUpdated }: ProfileEditFormProps) {
   const tzOptions = getTimezoneSelectOptions(timezone)
 
   return (
-    <section className="sf-surface res-stage-card sf-stack" aria-labelledby="profile-form-heading">
+    <section className="sf-stack" aria-labelledby="profile-form-heading">
       <div className="dash-controls">
         <h2 id="profile-form-heading" className="sf-heading-section">
           Account profile

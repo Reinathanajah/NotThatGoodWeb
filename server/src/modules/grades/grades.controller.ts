@@ -16,10 +16,48 @@ export async function handleGetCourseGrades(
   res: Response,
 ): Promise<void> {
   const { id } = req.validated!.params as { id: number }
+  const projection =
+    typeof req.query.projection === 'string' ? req.query.projection.trim() : undefined
   const result = await gradesService.getCourseGradebook(
     req.auth!.userId,
     req.auth!.role,
     id,
+    projection,
+  )
+  sendSuccess(res, result)
+}
+
+export async function handleOverrideCourseGradeItem(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  const { id, itemId } = req.validated!.params as { id: number; itemId: number }
+  const body = req.validated!.body as { score?: number; feedback?: string | null }
+  const result = await gradesService.overrideCourseGradeItem(
+    req.auth!.userId,
+    req.auth!.role,
+    id,
+    itemId,
+    body,
+  )
+  sendSuccess(res, result)
+}
+
+export async function handleReconcileCourseGrades(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  const { id } = req.validated!.params as { id: number }
+  const body = req.validated!.body as {
+    rubricVerificationTag: string
+    actorMode?: 'student' | 'ta_sync' | 'instructor'
+    updates: Array<{ gradeItemId: number; score: number; feedback?: string | null }>
+  }
+  const result = await gradesService.reconcileCourseGrades(
+    req.auth!.userId,
+    req.auth!.role,
+    id,
+    body,
   )
   sendSuccess(res, result)
 }

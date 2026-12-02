@@ -1,7 +1,8 @@
 import '../components/reports/reports.css'
-import { Award, Search, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useSearch } from 'wouter'
 import { AppShell } from '../components/layout/AppShell.tsx'
+import { CourseShelfGrid } from '../components/reports/CourseShelfGrid.tsx'
 import { GradebookSummaryStrip } from '../components/reports/GradebookSummaryStrip.tsx'
 import { GradesOverviewTable } from '../components/reports/GradesOverviewTable.tsx'
 import { StatusBanner } from '../components/ui/StatusBanner.tsx'
@@ -11,14 +12,24 @@ import type { GradesOverviewDto } from '../types/reports.ts'
 
 export function GradesOverviewPage() {
   useDocumentTitle('Grades overview')
-  const [searchInput, setSearchInput] = useState('')
-  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const searchStr = useSearch()
+  const urlQuery = new URLSearchParams(searchStr).get('q') ?? ''
+  const [trackedUrlQuery, setTrackedUrlQuery] = useState(urlQuery)
+  const [searchInput, setSearchInput] = useState(urlQuery)
+  const [debouncedSearch, setDebouncedSearch] = useState(urlQuery.trim())
+  const [viewMode, setViewMode] = useState<'shelf' | 'table'>('shelf')
   const [reloadSeq, setReloadSeq] = useState(0)
   const [state, setState] = useState<{
     key: string
     data: GradesOverviewDto | null
     error: string | null
   }>({ key: '__init__', data: null, error: null })
+
+  if (trackedUrlQuery !== urlQuery) {
+    setTrackedUrlQuery(urlQuery)
+    setSearchInput(urlQuery)
+    setDebouncedSearch(urlQuery.trim())
+  }
 
   const activeKey = `${debouncedSearch}::${reloadSeq}`
   const isLoading = state.key !== activeKey
@@ -48,46 +59,68 @@ export function GradesOverviewPage() {
 
   return (
     <AppShell>
-      <header className="sf-surface cat-header-card sf-stack" style={{ gap: 'var(--space-2)' }}>
-        <div className="sf-row">
-          <Award size={22} aria-hidden="true" color="var(--accent)" />
+      <header className="gram-page-banner">
+        <img
+          src="/assets/photos/course-textbooks.jpg"
+          alt="Academic books arranged on a library shelf"
+          width={1280}
+          height={853}
+          fetchPriority="high"
+        />
+        <div className="gram-photo-scrim">
           <h1 className="sf-heading-display">{state.data?.title ?? 'Courses I am taking'}</h1>
+          <p>
+            Final course grades and assessed progress across your active enrollments.
+          </p>
         </div>
-        <p className="sf-text-muted">
-          Final course grades and assessed progress across your active enrollments. Ungraded
-          courses display a dash until an assessment score is published.
-        </p>
+      </header>
 
-        <div className="dash-controls">
-          <div className="dash-search-wrap" style={{ flex: '1 1 260px', maxWidth: '420px' }}>
-            <Search size={18} className="dash-search-icon" aria-hidden="true" />
-            <label htmlFor="grades-course-search" className="sf-sr-only">
-              Filter grades by course code or title
-            </label>
-            <input
-              id="grades-course-search"
-              type="search"
-              className="sf-input dash-search-input"
-              placeholder="Filter courses by code or name..."
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-            />
-          </div>
+      <div className="dash-controls">
+        <div className="dash-search-wrap" style={{ flex: '1 1 260px', maxWidth: '420px' }}>
+          <label htmlFor="grades-course-search" className="sr-only">
+            Filter grades by course code or title
+          </label>
+          <input
+            id="grades-course-search"
+            type="search"
+            className="dash-search-input"
+            placeholder="Filter courses by code or name..."
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+          />
+        </div>
+
+        <div className="sf-row" style={{ gap: 'var(--space-2)' }}>
           {searchInput ? (
             <button
               type="button"
-              className="sf-btn sf-btn--secondary"
+              className="sf-btn sf-btn--ghost"
               onClick={() => {
                 setSearchInput('')
                 setDebouncedSearch('')
               }}
             >
-              <X size={16} aria-hidden="true" />
-              <span>Clear filter</span>
+              Clear filter
             </button>
           ) : null}
+          <button
+            type="button"
+            className={`sf-btn ${viewMode === 'shelf' ? 'sf-btn--primary' : 'sf-btn--secondary'}`}
+            aria-pressed={viewMode === 'shelf'}
+            onClick={() => setViewMode('shelf')}
+          >
+            Shelf view
+          </button>
+          <button
+            type="button"
+            className={`sf-btn ${viewMode === 'table' ? 'sf-btn--primary' : 'sf-btn--secondary'}`}
+            aria-pressed={viewMode === 'table'}
+            onClick={() => setViewMode('table')}
+          >
+            Table view
+          </button>
         </div>
-      </header>
+      </div>
 
       {state.data ? (
         <GradebookSummaryStrip
@@ -100,7 +133,7 @@ export function GradesOverviewPage() {
         />
       ) : null}
 
-      {isLoading && !state.data ? (
+      {isLoading ? (
         <StatusBanner variant="loading" title="Loading course grades" skeletonLines={4} />
       ) : state.error ? (
         <StatusBanner
@@ -108,18 +141,16 @@ export function GradesOverviewPage() {
           title="Could not load grades overview"
           message={state.error}
           actionLabel="Retry"
-          onAction={() => setReloadSeq((prev) => prev + 1)}
+          onAction={() => setReloadSeq((n) => n + 1)}
         />
       ) : courses.length === 0 ? (
         <StatusBanner
           variant="empty"
-          title="No matching courses found"
-          message={
-            debouncedSearch
-              ? 'No enrolled courses match your current filter.'
-              : 'You do not have any active course enrollments with gradebook items.'
-          }
+          title="No matching courses"
+          message="No enrolled courses match your current search filter."
         />
+      ) : viewMode === 'shelf' ? (
+        <CourseShelfGrid courses={courses} />
       ) : (
         <GradesOverviewTable courses={courses} />
       )}

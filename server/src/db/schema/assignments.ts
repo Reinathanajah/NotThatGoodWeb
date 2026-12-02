@@ -1,6 +1,7 @@
 import {
   bigint,
   boolean,
+  index,
   integer,
   numeric,
   pgTable,
@@ -90,19 +91,23 @@ export const submissionComments = pgTable('submission_comments', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
-export const plagiarismJobs = pgTable('plagiarism_jobs', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  submissionId: uuid('submission_id')
-    .notNull()
-    .references(() => assignmentSubmissions.id, { onDelete: 'cascade' }),
-  fileObjectId: uuid('file_object_id')
-    .notNull()
-    .references(() => fileObjects.id, { onDelete: 'cascade' }),
-  provider: varchar('provider', { length: 32 }).notNull().default('compilatio'),
-  externalDocumentId: varchar('external_document_id', { length: 128 }),
-  status: plagiarismStatusEnum('status').notNull().default('pending'),
-  similarityPercent: numeric('similarity_percent', { precision: 5, scale: 2 }),
-  reportUrl: text('report_url'),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-})
+export const plagiarismJobs = pgTable(
+  'plagiarism_jobs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    submissionId: uuid('submission_id')
+      .notNull()
+      .references(() => assignmentSubmissions.id, { onDelete: 'cascade' }),
+    fileObjectId: uuid('file_object_id')
+      .notNull()
+      .references(() => fileObjects.id, { onDelete: 'cascade' }),
+    provider: varchar('provider', { length: 32 }).notNull().default('compilatio'),
+    externalDocumentId: varchar('external_document_id', { length: 128 }),
+    status: plagiarismStatusEnum('status').notNull().default('pending'),
+    similarityPercent: numeric('similarity_percent', { precision: 5, scale: 2 }),
+    reportUrl: text('report_url'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('plagiarism_jobs_submission_idx').on(table.submissionId)],
+)

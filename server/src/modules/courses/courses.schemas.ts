@@ -4,31 +4,37 @@ export const courseIdParamsSchema = z.object({
   id: z.coerce.number().int().positive('Course ID must be a positive integer'),
 })
 
-export const courseModuleParamsSchema = z.object({
+export const courseMaterialParamsSchema = z.object({
   id: z.coerce.number().int().positive('Course ID must be a positive integer'),
-  moduleId: z.coerce.number().int().positive('Module ID must be a positive integer'),
+  fileId: z.string().uuid('File ID must be a valid UUID'),
 })
 
-export const myCoursesQuerySchema = z.object({
-  filter: z
-    .enum(['all', 'in_progress', 'future', 'past', 'starred', 'hidden'])
-    .default('all'),
-  search: z.string().trim().max(120).optional(),
-  sort: z.enum(['name', 'last_accessed']).default('name'),
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(0).max(50).default(12),
+export const courseGradeItemParamsSchema = z.object({
+  id: z.coerce.number().int().positive('Course ID must be a positive integer'),
+  itemId: z.coerce.number().int().positive('Grade item ID must be a positive integer'),
 })
 
-export const recentCoursesQuerySchema = z.object({
-  limit: z.coerce.number().int().min(1).max(20).default(6),
-})
-
-export const updateCoursePreferenceSchema = z
+export const updateCourseGradeItemSchema = z
   .object({
-    isStarred: z.boolean().optional(),
-    isHidden: z.boolean().optional(),
+    score: z.coerce.number().min(0).max(1000).optional(),
+    feedback: z.string().trim().max(1000).nullable().optional(),
   })
   .refine(
-    (payload) => payload.isStarred !== undefined || payload.isHidden !== undefined,
-    'At least one preference field (isStarred or isHidden) is required',
+    (payload) => payload.score !== undefined || payload.feedback !== undefined,
+    'At least one of score or feedback is required',
   )
+
+export const reconcileCourseGradesSchema = z.object({
+  rubricVerificationTag: z.string().trim().min(8).max(64),
+  actorMode: z.enum(['student', 'ta_sync', 'instructor']).optional(),
+  updates: z
+    .array(
+      z.object({
+        gradeItemId: z.coerce.number().int().positive(),
+        score: z.coerce.number().min(0).max(1000),
+        feedback: z.string().trim().max(1000).nullable().optional(),
+      }),
+    )
+    .min(1)
+    .max(20),
+})

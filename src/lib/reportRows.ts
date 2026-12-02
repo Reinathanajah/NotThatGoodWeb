@@ -50,7 +50,12 @@ export function parseCourseProgressRows(rows: Array<Record<string, unknown>>): C
     submissionsCount: asInt(r.submissionsCount),
     quizAttemptsCount: asInt(r.quizAttemptsCount),
     quizAverageScore: asNum(r.quizAverageScore),
-    finalGrade: typeof r.finalGrade === 'string' ? r.finalGrade : null,
+    finalGrade:
+      typeof r.finalGrade === 'number'
+        ? r.finalGrade.toFixed(2)
+        : typeof r.finalGrade === 'string'
+          ? r.finalGrade
+          : null,
     lastAccessedAt: typeof r.lastAccessedAt === 'string' ? r.lastAccessedAt : null,
   }))
 }

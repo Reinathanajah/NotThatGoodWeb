@@ -1,4 +1,6 @@
 export function formatDateHeading(iso: string, timeZone = 'UTC', lang = 'en'): string {
+  const parsed = new Date(iso)
+  if (Number.isNaN(parsed.getTime())) return iso || '—'
   const locale = lang === 'zh_cn' ? 'zh-CN' : lang === 'id' ? 'id-ID' : 'en-GB'
   try {
     return new Intl.DateTimeFormat(locale, {
@@ -7,26 +9,30 @@ export function formatDateHeading(iso: string, timeZone = 'UTC', lang = 'en'): s
       day: 'numeric',
       month: 'long',
       year: 'numeric',
-    }).format(new Date(iso))
+    }).format(parsed)
   } catch {
-    return new Date(iso).toDateString()
+    return parsed.toDateString()
   }
 }
 
 export function formatTime24(iso: string, timeZone = 'UTC'): string {
+  const parsed = new Date(iso)
+  if (Number.isNaN(parsed.getTime())) return '--:--'
   try {
     return new Intl.DateTimeFormat('en-GB', {
       timeZone,
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
-    }).format(new Date(iso))
+    }).format(parsed)
   } catch {
     return '--:--'
   }
 }
 
 export function formatDateTimeShort(iso: string, timeZone = 'UTC'): string {
+  const parsed = new Date(iso)
+  if (Number.isNaN(parsed.getTime())) return iso || '—'
   try {
     return new Intl.DateTimeFormat('en-GB', {
       timeZone,
@@ -37,7 +43,7 @@ export function formatDateTimeShort(iso: string, timeZone = 'UTC'): string {
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
-    }).format(new Date(iso))
+    }).format(parsed)
   } catch {
     return iso
   }

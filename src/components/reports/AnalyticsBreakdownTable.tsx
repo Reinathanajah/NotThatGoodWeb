@@ -1,12 +1,11 @@
 import './reports.css'
 import { Link } from 'wouter'
-import { resolveCourseHref } from '../../lib/appRoutes.ts'
 import type { CourseProgressRow, QuizTagRow } from '../../lib/reportRows.ts'
 
 export function AnalyticsProgressTable({ rows }: { rows: CourseProgressRow[] }) {
   return (
-    <div className="rep-table-wrap">
-      <table className="rep-table">
+    <div className="rep-table-wrap rep-sheet-wrap">
+      <table className="rep-table rep-sheet-table">
         <caption>Detailed course progress metrics</caption>
         <thead>
           <tr>
@@ -21,14 +20,11 @@ export function AnalyticsProgressTable({ rows }: { rows: CourseProgressRow[] }) 
         </thead>
         <tbody>
           {rows.map((row) => {
-            const href = resolveCourseHref({
-              id: row.courseId,
-              moodleCourseId: row.moodleCourseId,
-            })
+            const gradesHref = `/courses/${row.moodleCourseId ?? row.courseId}/grades`
             return (
               <tr key={row.courseId}>
                 <td>
-                  <Link href={href} style={{ fontWeight: 600 }}>
+                  <Link href={gradesHref} style={{ fontWeight: 600 }}>
                     {row.courseTitle}
                   </Link>
                   <div className="sf-text-muted">{row.courseCode}</div>
@@ -45,7 +41,7 @@ export function AnalyticsProgressTable({ rows }: { rows: CourseProgressRow[] }) 
                   {row.quizAverageScore !== null ? `${row.quizAverageScore.toFixed(1)}%` : '-'}
                 </td>
                 <td className="rep-num">
-                  <Link href={`${href}/grades`}>{row.finalGrade ?? '-'}</Link>
+                  <Link href={gradesHref}>{row.finalGrade ?? '-'}</Link>
                 </td>
               </tr>
             )
@@ -58,8 +54,8 @@ export function AnalyticsProgressTable({ rows }: { rows: CourseProgressRow[] }) 
 
 export function AnalyticsQuizTagsTable({ rows }: { rows: QuizTagRow[] }) {
   return (
-    <div className="rep-table-wrap">
-      <table className="rep-table">
+    <div className="rep-table-wrap rep-sheet-wrap">
+      <table className="rep-table rep-sheet-table">
         <caption>Quiz performance grouped by question topic tag</caption>
         <thead>
           <tr>

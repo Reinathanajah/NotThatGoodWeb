@@ -1,4 +1,4 @@
-﻿import { useI18n } from '../../context/i18nContextValue.ts'
+import { useI18n } from '../../context/i18nContextValue.ts'
 import type { SupportedLang } from '../../types/auth.ts'
 
 interface LanguageSelectProps {
@@ -12,7 +12,7 @@ export function LanguageSelect({
   showLabel = false,
   className = 'sf-lang-select',
 }: LanguageSelectProps) {
-  const { lang, availableLanguages, strings, switching, changeLanguage } = useI18n()
+  const { lang, availableLanguages, strings, switching, langError, changeLanguage } = useI18n()
 
   return (
     <>
@@ -28,6 +28,8 @@ export function LanguageSelect({
         className={className}
         value={lang}
         disabled={switching}
+        title={langError ?? undefined}
+        aria-invalid={langError ? true : undefined}
         onChange={(e) => void changeLanguage(e.target.value as SupportedLang)}
       >
         {availableLanguages.map((opt) => (

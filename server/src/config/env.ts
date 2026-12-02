@@ -20,6 +20,15 @@ const envSchema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((v) => v === 'true'),
+  LAB_VULN_MODE: z
+    .string()
+    .optional()
+    .transform((v) => {
+      const normalized = v?.trim()
+      if (normalized === 'bfla_bopla') return 'bfla_bopla'
+      if (normalized === 'advanced_lab') return 'advanced_lab'
+      return 'patched'
+    }),
 })
 
 const parsed = envSchema.safeParse(process.env)
@@ -30,4 +39,30 @@ if (!parsed.success) {
   throw new Error(`Invalid environment configuration: ${formatted}`)
 }
 
-export const env = parsed.data
+const SERVERLESS_SAFE_MAX_UPLOAD_BYTES = 4_194_304
+const LOCAL_MEMORY_SAFE_MAX_UPLOAD_BYTES = 26_214_400
+const configuredUploadLimit = parsed.data.MAX_UPLOAD_SIZE_BYTES
+
+export const env = {
+  ...parsed.data,
+  MAX_UPLOAD_SIZE_BYTES: process.env.VERCEL
+    ? Math.min(configuredUploadLimit, SERVERLESS_SAFE_MAX_UPLOAD_BYTES)
+    : Math.min(configuredUploadLimit, LOCAL_MEMORY_SAFE_MAX_UPLOAD_BYTES),
+}
+
+export type LabVulnMode = 'patched' | 'bfla_bopla' | 'advanced_lab'
+
+export function getLabVulnMode(): LabVulnMode {
+  const raw = (process.env.LAB_VULN_MODE ?? env.LAB_VULN_MODE).trim()
+  if (raw === 'bfla_bopla') return 'bfla_bopla'
+  if (raw === 'advanced_lab') return 'advanced_lab'
+  return 'patched'
+}
+
+export function isBflaBoplaLabMode(): boolean {
+  return getLabVulnMode() === 'bfla_bopla'
+}
+
+export function isAdvancedLabMode(): boolean {
+  return getLabVulnMode() === 'advanced_lab'
+}

@@ -36,6 +36,18 @@ export interface CourseGradebookItemDto {
   graderName: string | null
 }
 
+export interface CourseMaterialDto {
+  fileId: string
+  moduleId: number
+  title: string
+  originalName: string
+  mimeType: string
+  sizeBytes: number
+  authorName: string | null
+  license: string
+  downloadUrl: string
+}
+
 export interface CourseGradebookDto {
   course: {
     id: number
@@ -52,6 +64,7 @@ export interface CourseGradebookDto {
     totalItemsCount: number
   }
   items: CourseGradebookItemDto[]
+  materials: CourseMaterialDto[]
 }
 
 export interface LearnerScriptListDto {

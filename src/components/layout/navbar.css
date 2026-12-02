@@ -4,142 +4,99 @@
     top: 0;
     z-index: var(--z-sticky);
     background-color: var(--bg-surface);
-    border-bottom: 1px solid var(--border-subtle);
+    border-bottom: 2px solid var(--text-primary);
   }
 
   .sf-nav-inner {
-    min-height: 64px;
+    min-height: 66px;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
+    padding-block: var(--space-2);
   }
 
   .sf-nav-brand {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
     min-height: var(--tap-min);
     color: var(--text-primary);
     text-decoration: none;
-    font-weight: 700;
-    font-size: var(--text-body);
     white-space: nowrap;
   }
 
-  .sf-nav-desktop {
-    display: none;
-    align-items: center;
-    gap: var(--space-1);
-    min-width: 0;
+  .sf-nav-brand img {
+    display: block;
+    height: 36px;
+    width: auto;
   }
 
-  .sf-nav-sm-only {
-    display: none;
-  }
-
-  @media (min-width: 640px) {
-    .sf-nav-sm-only {
-      display: inline-flex;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .sf-nav-desktop {
-      display: flex;
-    }
-
-    .sf-nav-mobile-trigger {
-      display: none !important;
-    }
-  }
-
-  .sf-nav-mobile-trigger {
-    gap: 6px;
-    padding: 0 12px;
-  }
-
-  .sf-nav-mobile-label {
-    font-size: var(--text-sm);
-    font-weight: 600;
-  }
-
-  .sf-nav-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: var(--tap-min);
-    padding: 0 var(--space-3);
-    border: 0;
-    border-bottom: 2px solid transparent;
-    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-    background: transparent;
-    color: var(--text-secondary);
-    text-decoration: none;
-    font-family: inherit;
-    font-size: var(--text-sm);
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  .sf-nav-link:hover,
-  .sf-nav-link[aria-current='page'],
-  .sf-nav-link[aria-expanded='true'] {
-    color: var(--text-primary);
-  }
-
-  .sf-nav-link[aria-current='page'] {
-    border-bottom-color: var(--accent);
-  }
-
-  .sf-nav-utilities {
+  .ntgw-header-search {
+    flex: 1 1 240px;
+    max-width: 420px;
     display: flex;
     align-items: center;
     gap: var(--space-2);
   }
 
-  .sf-nav-icon-btn {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: var(--tap-min);
+  .ntgw-header-search input {
+    width: 100%;
     min-height: var(--tap-min);
-    padding: 0 10px;
+    padding: 0 var(--space-3);
     border: 1px solid var(--border-control);
     border-radius: var(--radius-sm);
     background-color: var(--bg-canvas);
     color: var(--text-primary);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: var(--text-sm);
+  }
+
+  .sf-nav-links-minimal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .sf-nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-min);
+    padding: 0 var(--space-3);
+    border-bottom: 2px solid transparent;
+    color: var(--text-secondary);
     text-decoration: none;
     font-size: var(--text-sm);
-    font-weight: 600;
+    font-weight: 700;
+    white-space: nowrap;
   }
 
-  .sf-nav-badge {
-    margin-left: 6px;
-    padding: 1px 7px;
-    border-radius: var(--radius-pill);
-    background-color: var(--horizon-crimson);
-    color: #ffffff;
+  .sf-nav-link:hover,
+  .sf-nav-link[aria-current='page'] {
+    color: var(--text-primary);
+  }
+
+  .sf-nav-link[aria-current='page'] {
+    border-bottom-color: var(--brand-crimson);
+  }
+
+  .ntgw-signout-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-min);
+    padding: 0 var(--space-3);
+    border: 0;
+    background: transparent;
+    color: var(--brand-crimson);
+    font-family: Arial, Helvetica, sans-serif;
     font-size: var(--text-sm);
     font-weight: 700;
+    white-space: nowrap;
   }
 
-  @media (max-width: 639px) {
-    .sf-nav-utilities {
-      gap: var(--space-2);
-    }
-
-    .sf-nav-icon-btn {
-      padding: 0 8px;
-    }
-
-    .sf-nav-mobile-trigger {
-      padding: 0 10px;
-    }
-
-    .sf-nav-brand span {
-      font-size: var(--text-sm);
-    }
+  .ntgw-signout-link:hover {
+    text-decoration: underline;
+    color: #991B1B;
   }
 }

@@ -87,7 +87,7 @@ async function seed() {
 
   await seedPortalAndNavigation()
   await seedNotifications(student.id)
-  await syncMemberEnrollments([otnielUser.id, reinathanUser.id])
+  await syncMemberEnrollments([otnielUser.id, reinathanUser.id], netLecturer.id)
 
   console.log('Seed completed successfully for users:', [
     student.username,

@@ -1,17 +1,19 @@
 import { createContext, useContext } from 'react'
+import type { HealthPayloadDto } from '../services/systemApi.ts'
 import type { AuthUserProfile } from '../types/auth.ts'
-import type { HealthPayloadDto } from '../types/workspace.ts'
 
-export type AuthStatus = 'checking' | 'authenticated' | 'guest'
+export type AuthStatus = 'checking' | 'authenticated' | 'guest' | 'unavailable'
 
 export interface AuthContextValue {
   status: AuthStatus
   user: AuthUserProfile | null
   token: string | null
+  sessionError: string | null
   health: HealthPayloadDto | null
   healthStatus: 'loading' | 'ready' | 'error'
   healthError: string | null
   refreshHealth: () => Promise<void>
+  retrySession: () => void
   login: (identifier: string, password: string) => Promise<AuthUserProfile>
   logout: () => Promise<void>
   refreshProfile: () => Promise<AuthUserProfile | null>

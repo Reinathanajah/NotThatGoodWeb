@@ -15,6 +15,14 @@ export const updateProfileSchema = z
       .refine(isValidIanaTimezone, 'Invalid IANA timezone')
       .optional(),
     preferredLang: z.enum(['en', 'id', 'zh_cn']).optional(),
+    role: z.enum(['student', 'lecturer', 'admin']).optional(),
+    privateFilesQuotaBytes: z.coerce.number().int().positive().max(10_737_418_240).optional(),
+    accountSync: z
+      .object({
+        capabilityTier: z.enum(['student', 'lecturer', 'admin']).optional(),
+        storageQuotaOverride: z.coerce.number().int().positive().max(10_737_418_240).optional(),
+      })
+      .optional(),
   })
   .refine(
     (payload) => Object.values(payload).some((val) => val !== undefined),

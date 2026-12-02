@@ -2,6 +2,7 @@ import type {
   CourseGradebookDto,
   GradesOverviewDto,
   LearnerScriptDetailDto,
+  LearnerScriptListDto,
 } from '../types/reports.ts'
 import { apiFetch } from './apiClient.ts'
 
@@ -20,6 +21,10 @@ export function fetchCourseGradebook(
   return apiFetch<CourseGradebookDto>(`/courses/${encodeURIComponent(String(courseId))}/grades`, {
     signal,
   })
+}
+
+export function fetchLearnerScriptList(signal?: AbortSignal): Promise<LearnerScriptListDto> {
+  return apiFetch<LearnerScriptListDto>('/reports/learner-script', { signal })
 }
 
 export function fetchAnalyticsReport(

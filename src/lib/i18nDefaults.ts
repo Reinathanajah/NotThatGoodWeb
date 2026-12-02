@@ -8,7 +8,7 @@ export const DEFAULT_LANGUAGE_OPTIONS: LanguageOptionDto[] = [
 
 export const DEFAULT_EN_STRINGS: I18nStringsMap = {
   auth: {
-    loginTitle: 'Log in to SilverFour',
+    loginTitle: 'Log in to NotThatGoodWeb',
     usernamePlaceholder: 'Username',
     passwordPlaceholder: 'Password',
     loginButton: 'Log in',

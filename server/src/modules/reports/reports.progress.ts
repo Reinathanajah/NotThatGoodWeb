@@ -6,6 +6,7 @@ import {
   quizAttempts,
 } from '../../db/schema.js'
 import { computeCourseCompletionMap } from '../courses/courses.service.js'
+import { resolveVisibleCoursesFinalGrades } from '../grades/grades.overview.js'
 import {
   getEnrolledReportCourses,
   type ReportColumn,
@@ -41,8 +42,9 @@ export async function buildCourseProgressReport(
     }
   }
 
-  const [completionMap, submissionRows, attemptRows] = await Promise.all([
+  const [completionMap, finalGradeMap, submissionRows, attemptRows] = await Promise.all([
     computeCourseCompletionMap(userId, courseIds),
+    resolveVisibleCoursesFinalGrades(userId, enrolled),
     db
       .select({ courseId: courseModules.courseId })
       .from(assignmentSubmissions)
@@ -53,7 +55,7 @@ export async function buildCourseProgressReport(
       .where(
         and(
           eq(assignmentSubmissions.userId, userId),
-          eq(assignmentSubmissions.status, 'submitted'),
+          inArray(assignmentSubmissions.status, ['submitted', 'submitted_late']),
           inArray(courseModules.courseId, courseIds),
         ),
       ),
@@ -111,8 +113,7 @@ export async function buildCourseProgressReport(
       submissionsCount: submissionsByCourse.get(course.courseId) ?? 0,
       quizAttemptsCount: quizScores.length,
       quizAverageScore,
-      finalGrade:
-        course.cachedFinalGrade !== null ? Number(course.cachedFinalGrade) : null,
+      finalGrade: finalGradeMap.get(course.courseId)?.finalGrade ?? null,
       lastAccessedAt: course.lastAccessedAt ? course.lastAccessedAt.toISOString() : null,
     }
   })

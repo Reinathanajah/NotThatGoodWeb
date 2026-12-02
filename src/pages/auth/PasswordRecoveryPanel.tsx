@@ -60,7 +60,7 @@ export function PasswordRecoveryPanel({ onBackToLogin }: PasswordRecoveryPanelPr
     <div className="sf-stack">
       <div className="sf-stack" style={{ gap: 'var(--space-2)' }}>
         <h1 className="sf-heading-display">Reset password</h1>
-        <p className="sf-text-muted">Request a single-use recovery token for your SilverFour account.</p>
+        <p className="sf-text-muted">Request a single-use recovery token for your NotThatGoodWeb account.</p>
       </div>
 
       {errorMessage ? <StatusBanner variant="error" title="Recovery error" message={errorMessage} /> : null}

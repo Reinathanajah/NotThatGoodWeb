@@ -1,27 +1,41 @@
-const ACCESS_TOKEN_KEY = 'silverfour_access_token'
+const SESSION_HINT_KEY = 'ntgw_session_active'
+const LEGACY_TOKEN_KEY = 'ntgw_access_token'
 
 type UnauthorizedListener = () => void
+type SessionSyncListener = (active: boolean) => void
+
 const unauthorizedListeners = new Set<UnauthorizedListener>()
 
-export function getStoredAccessToken(): string | null {
+function purgeLegacyTokenStorage(): void {
   try {
-    return window.localStorage.getItem(ACCESS_TOKEN_KEY)
+    window.localStorage.removeItem(LEGACY_TOKEN_KEY)
   } catch {
-    return null
+    // Ignore storage access failures cleanly.
   }
 }
 
-export function setStoredAccessToken(token: string): void {
+export function hasStoredSessionHint(): boolean {
+  purgeLegacyTokenStorage()
   try {
-    window.localStorage.setItem(ACCESS_TOKEN_KEY, token)
+    return window.localStorage.getItem(SESSION_HINT_KEY) === '1'
   } catch {
-    // Ignore storage failures when cookies/storage are disabled.
+    return false
   }
 }
 
-export function clearStoredAccessToken(): void {
+export function setStoredSessionHint(): void {
+  purgeLegacyTokenStorage()
   try {
-    window.localStorage.removeItem(ACCESS_TOKEN_KEY)
+    window.localStorage.setItem(SESSION_HINT_KEY, '1')
+  } catch {
+    // Ignore storage failures when cookies/storage are restricted.
+  }
+}
+
+export function clearStoredSessionHint(): void {
+  purgeLegacyTokenStorage()
+  try {
+    window.localStorage.removeItem(SESSION_HINT_KEY)
   } catch {
     // Ignore storage cleanup failures cleanly.
   }
@@ -37,5 +51,17 @@ export function subscribeUnauthorized(listener: UnauthorizedListener): () => voi
 export function notifyUnauthorized(): void {
   for (const listener of unauthorizedListeners) {
     listener()
+  }
+}
+
+export function subscribeSessionSync(listener: SessionSyncListener): () => void {
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === SESSION_HINT_KEY) {
+      listener(event.newValue === '1')
+    }
+  }
+  window.addEventListener('storage', handleStorage)
+  return () => {
+    window.removeEventListener('storage', handleStorage)
   }
 }

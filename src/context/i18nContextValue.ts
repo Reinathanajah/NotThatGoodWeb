@@ -8,6 +8,7 @@ export interface I18nContextValue {
   strings: I18nStringsMap
   availableLanguages: LanguageOptionDto[]
   switching: boolean
+  langError: string | null
   changeLanguage: (nextLang: SupportedLang) => Promise<void>
 }
 
@@ -16,6 +17,7 @@ export const I18nContext = createContext<I18nContextValue>({
   strings: DEFAULT_EN_STRINGS,
   availableLanguages: DEFAULT_LANGUAGE_OPTIONS,
   switching: false,
+  langError: null,
   changeLanguage: async () => {},
 })
 

@@ -59,6 +59,8 @@ i18nRouter.get(
     }
 
     const lang = resolvedLang ?? 'en'
+    res.setHeader('Cache-Control', 'private, max-age=0, must-revalidate')
+    res.vary('Authorization').vary('Accept-Language').vary('Cookie')
     sendSuccess(res, {
       lang,
       source,

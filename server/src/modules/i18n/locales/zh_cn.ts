@@ -2,7 +2,7 @@ import type { I18nStrings } from './types.js'
 
 export const ZH_CN_STRINGS: I18nStrings = {
   auth: {
-    loginTitle: '登录 SilverFour',
+    loginTitle: '登录 NotThatGoodWeb',
     usernamePlaceholder: '用户名',
     passwordPlaceholder: '密码',
     loginButton: '登录',

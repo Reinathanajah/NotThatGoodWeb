@@ -27,3 +27,16 @@ export async function handleGetLearnerScriptReport(
   )
   sendSuccess(res, result)
 }
+
+export async function handlePostLearnerScriptManage(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  const { action } = req.validated!.body as { action: 'audit_export' | 'catalog_inspect' }
+  const result = await reportsService.executeLearnerScriptManageAction(
+    req.auth!.userId,
+    req.auth!.role,
+    action,
+  )
+  sendSuccess(res, result)
+}

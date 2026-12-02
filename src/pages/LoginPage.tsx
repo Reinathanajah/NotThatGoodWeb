@@ -1,17 +1,11 @@
 import './auth/login.css'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Redirect, useSearch } from 'wouter'
-import { HorizonStage3D } from '../components/horizon3d/HorizonStage3D.tsx'
-import { LanguageSelect } from '../components/ui/LanguageSelect.tsx'
 import { StatusBanner } from '../components/ui/StatusBanner.tsx'
-import { ThemeSwitch } from '../components/ui/ThemeSwitch.tsx'
 import { useAuth } from '../context/authContextValue.ts'
 import { useI18n } from '../context/i18nContextValue.ts'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.ts'
-import { fetchSupportStatus } from '../services/systemApi.ts'
-import type { SupportStatusDto } from '../types/workspace.ts'
 import { CookiesModal } from './auth/CookiesModal.tsx'
-import { HelpdeskSection } from './auth/HelpdeskSection.tsx'
 import { LoginFormPanel } from './auth/LoginFormPanel.tsx'
 import { PasswordRecoveryPanel } from './auth/PasswordRecoveryPanel.tsx'
 
@@ -22,19 +16,11 @@ export function LoginPage() {
   const search = useSearch()
   const cookiesTriggerRef = useRef<HTMLButtonElement | null>(null)
   const [mode, setMode] = useState<'login' | 'recovery'>('login')
-  const [support, setSupport] = useState<SupportStatusDto | null>(null)
   const [cookiesOpen, setCookiesOpen] = useState(false)
-
-  useEffect(() => {
-    const controller = new AbortController()
-    fetchSupportStatus(controller.signal).then(setSupport, () => { })
-    return () => controller.abort()
-  }, [])
 
   const params = new URLSearchParams(search)
   const rawRedirect = params.get('redirect') || '/'
-  const safeRedirect =
-    rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/'
+  const safeRedirect = /^\/(?![/\\])/.test(rawRedirect) ? rawRedirect : '/'
 
   if (status === 'authenticated') {
     return <Redirect to={safeRedirect} replace />
@@ -42,17 +28,15 @@ export function LoginPage() {
 
   return (
     <div className="login-layout">
-      <section className="login-panel" aria-label="SilverFour sign in studio">
+      <section className="login-panel" aria-label="NotThatGoodWeb sign in">
         <div className="sf-stack" style={{ gap: 'var(--space-5)' }}>
           <header className="login-topbar">
-            <div className="sf-row">
-              <img src="/favicon.svg" alt="" width={24} height={24} aria-hidden="true" />
-              <strong>SilverFour</strong>
-            </div>
-            <div className="sf-row">
-              <LanguageSelect id="guest-lang" className="login-lang-select" />
-              <ThemeSwitch />
-            </div>
+            <img
+              src="/assets/ntgw-logo.svg"
+              alt="NTGW Not That Good Web"
+              width={154}
+              height={40}
+            />
           </header>
 
           {healthStatus === 'error' ? (
@@ -75,7 +59,6 @@ export function LoginPage() {
             ) : (
               <PasswordRecoveryPanel onBackToLogin={() => setMode('login')} />
             )}
-            <HelpdeskSection support={support} />
           </main>
         </div>
 
@@ -88,18 +71,60 @@ export function LoginPage() {
           >
             {strings.auth.cookiesNotice}
           </button>
-
-          <p
-            className="sf-text-muted"
-            title={support?.liveChat.offlineMessage ?? 'Support desk status'}
-          >
-            Support: {support?.liveChat.statusLabel ?? 'Offline'}
-          </p>
         </footer>
       </section>
 
-      <aside className="login-stage-pane" aria-label="Campus 3D Horizon">
-        <HorizonStage3D />
+      <aside className="login-stage-pane" aria-label="NotThatGoodWeb editorial showcase">
+        <div className="gram-login-gallery">
+          <article className="gram-hero-main">
+            <img
+              src="/assets/photos/hero-bookstore.jpg"
+              alt="Interior bookshelves lined with books at a bookstore"
+              width={1280}
+              height={853}
+              fetchPriority="high"
+            />
+            <div className="gram-photo-scrim">
+              <h2 className="sf-heading-display">NotThatGoodWeb</h2>
+              <p>
+                Sign in with a registered account to open course gradebooks, profile settings, and
+                role-scoped analytics reports.
+              </p>
+            </div>
+          </article>
+
+          <div className="gram-login-subgrid">
+            <article className="gram-side-tile">
+              <img
+                src="/assets/photos/hero-reading.jpg"
+                alt="University library reading hall with study desks"
+                width={1280}
+                height={853}
+              />
+              <div className="gram-photo-scrim">
+                <h3 className="sf-heading-section" style={{ fontSize: 'var(--text-lg)' }}>
+                  Course Gradebooks
+                </h3>
+                <p>Weighted score breakdowns across enrolled academic courses.</p>
+              </div>
+            </article>
+
+            <article className="gram-side-tile">
+              <img
+                src="/assets/photos/course-security.jpg"
+                alt="Server room hardware rack corridor"
+                width={1280}
+                height={853}
+              />
+              <div className="gram-photo-scrim">
+                <h3 className="sf-heading-section" style={{ fontSize: 'var(--text-lg)' }}>
+                  Account &amp; Catalog Access
+                </h3>
+                <p>Authenticated sessions, user properties, and instructor catalog views.</p>
+              </div>
+            </article>
+          </div>
+        </div>
       </aside>
 
       <CookiesModal

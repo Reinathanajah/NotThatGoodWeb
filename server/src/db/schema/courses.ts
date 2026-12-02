@@ -1,5 +1,6 @@
 import {
   boolean,
+  index,
   integer,
   jsonb,
   numeric,
@@ -97,41 +98,52 @@ export const courseGroupMembers = pgTable(
   (table) => [primaryKey({ columns: [table.groupId, table.userId] })],
 )
 
-export const courseSections = pgTable('course_sections', {
-  id: serial('id').primaryKey(),
-  courseId: integer('course_id')
-    .notNull()
-    .references(() => courses.id, { onDelete: 'cascade' }),
-  title: varchar('title', { length: 255 }).notNull(),
-  summaryText: text('summary_text'),
-  position: integer('position').notNull().default(0),
-  isCollapsedDefault: boolean('is_collapsed_default').notNull().default(false),
-  weekStart: timestamp('week_start', { withTimezone: true }),
-  weekEnd: timestamp('week_end', { withTimezone: true }),
-  visible: boolean('visible').notNull().default(true),
-})
+export const courseSections = pgTable(
+  'course_sections',
+  {
+    id: serial('id').primaryKey(),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    title: varchar('title', { length: 255 }).notNull(),
+    summaryText: text('summary_text'),
+    position: integer('position').notNull().default(0),
+    isCollapsedDefault: boolean('is_collapsed_default').notNull().default(false),
+    weekStart: timestamp('week_start', { withTimezone: true }),
+    weekEnd: timestamp('week_end', { withTimezone: true }),
+    visible: boolean('visible').notNull().default(true),
+  },
+  (table) => [index('course_sections_course_pos_idx').on(table.courseId, table.position)],
+)
 
-export const courseModules = pgTable('course_modules', {
-  id: serial('id').primaryKey(),
-  moodleModuleId: integer('moodle_module_id').unique(),
-  courseId: integer('course_id')
-    .notNull()
-    .references(() => courses.id, { onDelete: 'cascade' }),
-  sectionId: integer('section_id')
-    .notNull()
-    .references(() => courseSections.id, { onDelete: 'cascade' }),
-  moduleType: moduleTypeEnum('module_type').notNull(),
-  title: varchar('title', { length: 255 }).notNull(),
-  subsectionLabel: varchar('subsection_label', { length: 120 }),
-  descriptionHtml: text('description_html'),
-  externalUrl: text('external_url'),
-  position: integer('position').notNull().default(0),
-  visible: boolean('visible').notNull().default(true),
-  completionTrackable: boolean('completion_trackable').notNull().default(true),
-  opensAt: timestamp('opens_at', { withTimezone: true }),
-  dueOrClosedAt: timestamp('due_or_closed_at', { withTimezone: true }),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-})
+export const courseModules = pgTable(
+  'course_modules',
+  {
+    id: serial('id').primaryKey(),
+    moodleModuleId: integer('moodle_module_id').unique(),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    sectionId: integer('section_id')
+      .notNull()
+      .references(() => courseSections.id, { onDelete: 'cascade' }),
+    moduleType: moduleTypeEnum('module_type').notNull(),
+    title: varchar('title', { length: 255 }).notNull(),
+    subsectionLabel: varchar('subsection_label', { length: 120 }),
+    descriptionHtml: text('description_html'),
+    externalUrl: text('external_url'),
+    position: integer('position').notNull().default(0),
+    visible: boolean('visible').notNull().default(true),
+    completionTrackable: boolean('completion_trackable').notNull().default(true),
+    opensAt: timestamp('opens_at', { withTimezone: true }),
+    dueOrClosedAt: timestamp('due_or_closed_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('course_modules_course_pos_idx').on(table.courseId, table.position),
+    index('course_modules_section_pos_idx').on(table.sectionId, table.position),
+  ],
+)
 
 export const moduleCompletions = pgTable(
   'module_completions',

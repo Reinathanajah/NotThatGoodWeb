@@ -1,6 +1,6 @@
 export type ThemeMode = 'dark' | 'light'
 
-const THEME_STORAGE_KEY = 'silverfour_theme'
+const THEME_STORAGE_KEY = 'ntgw_theme'
 
 export function getStoredTheme(): ThemeMode | null {
   try {
@@ -14,11 +14,7 @@ export function getStoredTheme(): ThemeMode | null {
 export function getInitialTheme(): ThemeMode {
   const stored = getStoredTheme()
   if (stored) return stored
-
-  if (typeof window !== 'undefined' && window.matchMedia) {
-    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
-  }
-  return 'dark'
+  return 'light'
 }
 
 export function applyTheme(mode: ThemeMode): void {
@@ -27,7 +23,7 @@ export function applyTheme(mode: ThemeMode): void {
 
   const metaTheme = document.querySelector('meta[name="theme-color"]')
   if (metaTheme) {
-    metaTheme.setAttribute('content', mode === 'dark' ? '#0E1015' : '#F8F7F4')
+    metaTheme.setAttribute('content', mode === 'dark' ? '#101318' : '#FFFFFF')
   }
 
   try {

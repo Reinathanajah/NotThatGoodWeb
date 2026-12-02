@@ -4,6 +4,7 @@ import { validateRequest } from '../../middleware/validate.js'
 import * as reportsController from './reports.controller.js'
 import {
   learnerScriptKeyParamsSchema,
+  learnerScriptManageActionSchema,
   learnerScriptReportQuerySchema,
 } from './reports.schemas.js'
 
@@ -14,6 +15,12 @@ reportsRouter.use(requireAuth)
 reportsRouter.get(
   '/learner-script',
   reportsController.handleListLearnerScriptReports,
+)
+
+reportsRouter.post(
+  '/learner-script/manage',
+  validateRequest({ body: learnerScriptManageActionSchema }),
+  reportsController.handlePostLearnerScriptManage,
 )
 
 reportsRouter.get(

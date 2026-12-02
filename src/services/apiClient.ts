@@ -1,4 +1,4 @@
-import { getStoredAccessToken, notifyUnauthorized } from '../lib/authStorage.ts'
+import { notifyUnauthorized } from '../lib/authStorage.ts'
 import { clientEnv } from '../lib/env.ts'
 import type { ApiEnvelope, ApiErrorDetail, ApiResult } from '../types/api.ts'
 
@@ -42,25 +42,46 @@ export function buildApiUrl(path: string): string {
   return `${clientEnv.apiBaseUrl}${normalized}`
 }
 
-export function createAuthHeaders(skipAuth?: boolean): Record<string, string> {
-  if (skipAuth) return {}
-  const token = getStoredAccessToken()
-  return token ? { Authorization: `Bearer ${token}` } : {}
+export function parseJsonSafe(rawText: string): unknown {
+  if (!rawText.trim()) return null
+  try {
+    return JSON.parse(rawText)
+  } catch {
+    return null
+  }
 }
 
-export function decodeErrorEnvelope(status: number, parsed: unknown): ApiClientError {
+function summarizeGatewayText(status: number, rawText?: string): string {
+  if (status === 413) {
+    return 'Request payload exceeds the server size limit.'
+  }
+  if (status === 502 || status === 503 || status === 504) {
+    return 'Server gateway is temporarily unreachable. Please try again.'
+  }
+  const trimmed = rawText?.trim() ?? ''
+  if (trimmed && !trimmed.startsWith('<')) {
+    return trimmed.replace(/\s+/g, ' ').slice(0, 180)
+  }
+  return `Request failed with HTTP ${status}`
+}
+
+export function decodeErrorEnvelope(
+  status: number,
+  parsed: unknown,
+  rawText?: string,
+): ApiClientError {
   if (parsed && typeof parsed === 'object' && 'error' in parsed) {
     const body = (parsed as ApiEnvelope<unknown>).error
     if (body) {
       return new ApiClientError(
         status,
         body.code || `HTTP_${status}`,
-        body.message || `Request failed with HTTP ${status}`,
+        body.message || summarizeGatewayText(status, rawText),
         body.details ?? [],
       )
     }
   }
-  return new ApiClientError(status, `HTTP_${status}`, `Request failed with HTTP ${status}`)
+  return new ApiClientError(status, `HTTP_${status}`, summarizeGatewayText(status, rawText))
 }
 
 export async function apiFetchWithMeta<T>(
@@ -69,30 +90,30 @@ export async function apiFetchWithMeta<T>(
 ): Promise<ApiResult<T>> {
   const response = await fetch(buildApiUrl(path), {
     method: options.method ?? 'GET',
+    credentials: 'include',
     signal: options.signal,
     headers: {
       Accept: 'application/json',
       ...(options.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-      ...createAuthHeaders(options.skipAuth),
       ...options.headers,
     },
     ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
   })
 
-  let parsed: unknown = null
-  try {
-    parsed = await response.json()
-  } catch {
-    parsed = null
-  }
+  const rawText = await response.text()
+  const parsed = parseJsonSafe(rawText)
 
   if (response.status === 401 && !options.skipUnauthorizedEvent) {
     notifyUnauthorized()
   }
 
+  if (response.status === 204 && !rawText.trim()) {
+    return { data: undefined as T, meta: undefined }
+  }
+
   const envelope = parsed as ApiEnvelope<T> | null
   if (!response.ok || !envelope?.ok || envelope.data === undefined) {
-    throw decodeErrorEnvelope(response.status, parsed)
+    throw decodeErrorEnvelope(response.status, parsed, rawText)
   }
 
   return { data: envelope.data, meta: envelope.meta }

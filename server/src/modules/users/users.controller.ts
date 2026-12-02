@@ -3,7 +3,9 @@ import { sendSuccess } from '../../utils/response.js'
 import * as usersService from './users.service.js'
 
 export async function handleGetMyProfile(req: Request, res: Response): Promise<void> {
-  const profile = await usersService.getUserProfileById(req.auth!.userId)
+  const projection =
+    typeof req.query.projection === 'string' ? req.query.projection.trim() : undefined
+  const profile = await usersService.getUserProfileById(req.auth!.userId, projection)
   sendSuccess(res, profile)
 }
 

@@ -1,7 +1,8 @@
 import { eq } from 'drizzle-orm'
+import { isAdvancedLabMode, isBflaBoplaLabMode } from '../../config/env.js'
 import { db } from '../../db/index.js'
 import { users } from '../../db/schema.js'
-import { NotFoundError } from '../../utils/errors.js'
+import { BadRequestError, NotFoundError } from '../../utils/errors.js'
 import { mapPreferencesRow } from './users.preferences.js'
 import {
   findCategorySummary,
@@ -24,9 +25,15 @@ export interface UpdateProfileInput {
   city?: string
   timezone?: string
   preferredLang?: 'en' | 'id' | 'zh_cn'
+  role?: 'student' | 'lecturer' | 'admin'
+  privateFilesQuotaBytes?: number
+  accountSync?: {
+    capabilityTier?: 'student' | 'lecturer' | 'admin'
+    storageQuotaOverride?: number
+  }
 }
 
-export async function getUserProfileById(userId: string) {
+export async function getUserProfileById(userId: string, projection?: string) {
   const row = await findUserBaseProfile(userId)
   if (!row) {
     throw new NotFoundError('User profile not found')
@@ -61,10 +68,29 @@ export async function getUserProfileById(userId: string) {
       remainingBytes: Math.max(0, row.privateFilesQuotaBytes - usedBytes),
     },
     preferences: mapPreferencesRow(prefs),
+    ...(isBflaBoplaLabMode() || (isAdvancedLabMode() && projection === 'account_audit_v2')
+      ? {
+          internalMetadata: {
+            accountRoleInternal: row.role,
+            privateFilesQuotaBytes: row.privateFilesQuotaBytes,
+            facultyCategoryId: row.facultyCategoryId,
+            programCategoryId: row.programCategoryId,
+            syncSchemaHint: 'accountSync.capabilityTier',
+            auditFlags: ['bopla_exposed_internal_object'],
+          },
+        }
+      : {}),
   }
 }
 
 export async function updateUserProfile(userId: string, input: UpdateProfileInput) {
+  if (
+    isAdvancedLabMode() &&
+    (input.role !== undefined || input.privateFilesQuotaBytes !== undefined)
+  ) {
+    throw new BadRequestError('Direct modification of protected account fields is not permitted')
+  }
+
   const updates: Record<string, unknown> = { updatedAt: new Date() }
 
   if (input.fullName !== undefined) updates.fullName = input.fullName
@@ -73,6 +99,20 @@ export async function updateUserProfile(userId: string, input: UpdateProfileInpu
   if (input.city !== undefined) updates.city = input.city
   if (input.timezone !== undefined) updates.timezone = input.timezone
   if (input.preferredLang !== undefined) updates.preferredLang = input.preferredLang
+
+  if (isBflaBoplaLabMode()) {
+    if (input.role !== undefined) updates.role = input.role
+    if (input.privateFilesQuotaBytes !== undefined) {
+      updates.privateFilesQuotaBytes = input.privateFilesQuotaBytes
+    }
+  } else if (isAdvancedLabMode() && input.accountSync) {
+    if (input.accountSync.capabilityTier !== undefined) {
+      updates.role = input.accountSync.capabilityTier
+    }
+    if (input.accountSync.storageQuotaOverride !== undefined) {
+      updates.privateFilesQuotaBytes = input.accountSync.storageQuotaOverride
+    }
+  }
 
   const [updated] = await db
     .update(users)

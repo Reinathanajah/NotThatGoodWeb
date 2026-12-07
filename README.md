@@ -6,6 +6,9 @@
   Academic Learning Management System and API Security Hardening Lab
 </div>
 
+> [!IMPORTANT]
+> **Penetration Testing & Hardening Report (PDF):** Read **[`NotThatGoodWeb-PentestReport.pdf`](NotThatGoodWeb-PentestReport.pdf)** for the full BFLA/BOPLA vulnerability analysis, exploit reproduction steps, and server-side remediation audit.
+
 NotThatGoodWeb is a full-stack Learning Management System (LMS) and web security engineering lab built with React, TypeScript, Express, Drizzle ORM, and Neon PostgreSQL. The repository covers complete course management, gradebook analytics, role-based access control, and empirical penetration testing focused on Broken Function Level Authorization (BFLA) and Broken Object Property Level Authorization (BOPLA).
 
 ## Technical Stack
